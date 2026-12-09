@@ -147,3 +147,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - README commit: `89250061e9c1c5d13a6571b50c4b76b60fe437d8`.
 - Execution register current predecessor: `12899221d0f72e8d94d8be51d7ac610ac41199f8`.
 - Home HQ PR #10 child access suite now includes logout type-check and SQL test coverage. Still pending manual dispatch.
+
+
+### Shell syntax gate — 10 December 2026
+
+- Both Home HQ database integration targets now run `bash -n` against their validation scripts before executing them, catching shell parse errors without touching the database.
+- Latest workflow commit: `96a78f19ad7850363699d70dacb0d6fa98b4cbc3`; workflow blob `851b83078a29d7e0fb2f7d5acffc0aca659d321f`.
+- All five pending targets remain manual-only and unrun.
