@@ -116,3 +116,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Latest README commit: `0cf3d9823d27aa7f7876263b352d3c456da72606`.
 - Latest execution-register commit: `f9f56b51199e6539987b39c132f043e219e0d5a6`.
 - The Home HQ child access target is manual-only and not yet run. It is source-only and uses synthetic fixtures; no live Supabase secrets or data are passed to the validation step.
+
+
+### Child access target update — 10 December 2026
+
+- Expanded the Deno test step to run both `child-session.test.ts` and `child-access-http.test.ts`, including tests for new Supabase secret-key apikey-only handling, legacy service-role compatibility, and publishable API-key checks.
+- Latest workflow commit: `b6f0ce23685e3224f40ea90216f8601c99173a87`; workflow blob `8095ce5d793e1e14026cd04e9dad11f56b00544a`.
+- The fixed `home-hq-child-access` target remains manual-only and not yet dispatched.
