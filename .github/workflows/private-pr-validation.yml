@@ -241,7 +241,7 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          if deno check supabase/functions/parent-manage-child-access/index.ts supabase/functions/child-unlock/index.ts supabase/functions/child-session-check/index.ts >"${LOG_FILE}" 2>&1; then
+          if deno check supabase/functions/parent-manage-child-access/index.ts supabase/functions/child-unlock/index.ts supabase/functions/child-session-check/index.ts supabase/functions/child-session-logout/index.ts >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ child access Edge Function type checks."
           else
             echo "FAIL: Home HQ child access Edge Function type checks. Detailed output withheld."
