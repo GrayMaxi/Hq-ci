@@ -154,3 +154,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Both Home HQ database integration targets now run `bash -n` against their validation scripts before executing them, catching shell parse errors without touching the database.
 - Latest workflow commit: `96a78f19ad7850363699d70dacb0d6fa98b4cbc3`; workflow blob `851b83078a29d7e0fb2f7d5acffc0aca659d321f`.
 - All five pending targets remain manual-only and unrun.
+
+
+### All shell validation lanes syntax-checked — 10 December 2026
+
+- Added `bash -n` before every shell validation script: Dad Bod full suite, Home HQ scaffold, Home HQ earning integration, and Home HQ child-access integration.
+- Latest workflow commit: `0d9473651189db7c6ce68c8c3de5c02906340353`; workflow blob `aad7f7b76b6157336e89b19c852aa1cdd8e09d12`.
+- This adds a syntax gate only; no CI target has been dispatched and no script has been runtime-tested.
