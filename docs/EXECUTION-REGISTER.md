@@ -78,3 +78,13 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Workflow commit: `01a98750414e91d095598c52bb32699444371e94`; file blob readback: `24b295d60fae7787252dec162281f43b6ff8ac80`.
 - README updated to list both targets. These lanes are **not yet dispatched** because the connected GitHub action surface does not expose workflow_dispatch. User can manually select either target in the Hq-ci Actions UI. Do not report either PR as validated until a run completes successfully against the current head SHA.
 - No source PR was merged, no production service/database changed, and no additional token scope or secret was introduced.
+
+
+## 10 December 2026 — Home HQ earning transaction test lane
+
+- Added fixed manual target `home-hq-earning` → Home HQ PR #7. The target fetches only PR #7's head and runs `scripts/ci/validate-earning-transaction.sh` against the workflow's disposable PostgreSQL 17 service.
+- The synthetic test harness builds a minimal Supabase-compatible schema and synthetic two-household/two-parent fixture. It applies the draft SQL only to the ephemeral CI database and tests basic award/idempotency, Sunday and week-boundary rules, inactive/unpaid task rejection, cross-household parent denial, unauthenticated denial, closed periods, composite period/completion ownership, rollback on event-write failure, and two-session concurrent approvals at the 500-cent cap.
+- No live Supabase credentials or connection string are supplied to the workflow. The only secret remains the fine-grained read-only source-fetch token; it is removed before the validation script executes.
+- Workflow commit: `3b32c0e0a914cdae71799908c874cad22b7f7143`; workflow blob readback: `86462c505e0e633d7ce5177b14c7f67ea73198ba`.
+- Home HQ test harness latest commit: `3d840662ff8565f622b74abe847eaaa461ff87b7`; blob: `03704605907ff4365b2bb1e26c0d856b637dfdd8`.
+- README and this register are documentation only. The target has not yet been manually dispatched. Do not claim the SQL draft passed runtime validation until a successful run completes against the exact current PR #7 head.
