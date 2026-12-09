@@ -19,7 +19,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 - Token is used only during the private source-fetch step and is removed before checkout and before validation scripts execute.
 - Validation output is suppressed; public output exposes target, fetched commit SHA, and pass/fail only. No artifacts, caches, logs, source, or build output are uploaded.
 - Dad Bod HQ and Home HQ source repositories remain private. No application source, PR, production service, database, or deployment was modified by this helper setup.
-- Both approved PRs were confirmed open, draft, and mergeable after the runs.
+- The two PRs with successful runs were confirmed open/draft at the tested heads. Other targets remain validation-pending and their current mergeability is not inferred.
 
 ## Verified workflow runs
 
@@ -56,7 +56,7 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 
 ## Remaining work / boundaries
 
-- **Home HQ functional validation:** blocked by the current repository/source boundary. Expand tests only after the reviewed private family-app source is imported and its expected behaviour/test fixtures are established. Use synthetic data only.
+- **Home HQ functional validation:** partial synthetic validation is now prepared for earning transactions (PR #7) and child PIN sessions (PR #10). These do not constitute end-to-end UI, Auth, privacy, or production validation. Child data endpoints are not implemented. Expand tests only against reviewed code and synthetic fixtures.
 - **PR status integration:** GitHub API checks confirmed zero commit statuses on both tested private PR SHAs; no check/status has been written back. The successful results currently live in Hq-ci Actions. The existing read-only token cannot publish statuses, and it must not be broadened just for convenience.
 - **Automation:** workflow remains manual-only. No schedule, automatic failover, automatic merge, or production promotion is configured.
 - **Production:** no Render worker, Supabase access, production deployment, or repository merge was configured by this work.
@@ -67,7 +67,7 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 ## Next actions (assistant-owned where possible)
 
 1. Preserve the current manual-only, fixed-target security boundary.
-2. Improve the Home HQ test suite only when reviewed app source and safe synthetic fixtures exist.
+2. Continue the Home HQ Deno/PostgreSQL suites with safe synthetic fixtures; add child data endpoints only after their data projection/privacy rules are approved.
 3. Consider PR status reporting only after designing a narrowly scoped, auditable write-back mechanism; do not add write permissions to the current read token.
 4. Re-run the relevant target after changes to the workflow or its validation scripts and record exact run IDs and SHAs here.
 
@@ -96,7 +96,7 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 
 ### Workflow follow-up — Home HQ PostgreSQL client setup
 
-- Added a dedicated preparation step that installs `postgresql-client` only for `home-hq-earning`, without installing Node/Deno or changing the Dad Bod path.
+- Added a dedicated preparation step that installs `postgresql-client` for the Home HQ earning and child-access targets, without installing Node/Deno or changing the Dad Bod path.
 - Latest workflow commit: `84fc352e6bd6730b8f3bd80e231c4fd4c0cfd809`; workflow blob: `8364665fcb331d7388e95cd1a923df4acf98a65d`.
 - All targets remain manual-only. The five pending targets are not validated until manually dispatched and a successful run is verified against the exact PR head.
 
@@ -123,3 +123,11 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Expanded the Deno test step to run both `child-session.test.ts` and `child-access-http.test.ts`, including tests for new Supabase secret-key apikey-only handling, legacy service-role compatibility, and publishable API-key checks.
 - Latest workflow commit: `b6f0ce23685e3224f40ea90216f8601c99173a87`; workflow blob `8095ce5d793e1e14026cd04e9dad11f56b00544a`.
 - The fixed `home-hq-child-access` target remains manual-only and not yet dispatched.
+
+
+### Latest Hq-ci documentation pointers — 10 December 2026
+
+- Latest workflow commit: `b6f0ce23685e3224f40ea90216f8601c99173a87`.
+- Latest README commit: `0b9676e26488c56a5c5bc1cd6e66d523ab39ae05`.
+- Latest execution-register commit before this pointer: `922de9c9cce50bb00a5f6516d813c6891e8eb779`.
+- All five pending targets (#162, #164, #165, #7, #10) remain manual-only and not dispatched. Two earlier targets (#166 and #9) are the only successful runs.
