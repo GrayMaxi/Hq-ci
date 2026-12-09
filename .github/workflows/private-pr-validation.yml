@@ -259,7 +259,7 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          if deno test supabase/functions/_shared/child-session.test.ts >"${LOG_FILE}" 2>&1; then
+          if deno test supabase/functions/_shared/child-session.test.ts supabase/functions/_shared/child-access-http.test.ts >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ child session and PIN helper tests."
           else
             echo "FAIL: Home HQ child session and PIN helper tests. Detailed output withheld."
