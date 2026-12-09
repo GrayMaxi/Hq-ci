@@ -198,3 +198,26 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Added fixed `dad-bod-journey` → PR #160 and `dad-bod-publish` → PR #161. Both run the full Dad Bod validation suite against the exact PR head using the existing isolated PostgreSQL 17 service and `bash -n` preflight.
 - Workflow commit `65b04432a5002bee52fb058f010d8629ae7ed0b8`; workflow blob `a8c696455258d4e1a7b408f0d48f4d1176f7fe18`.
 - Both targets are manual-only and not yet dispatched.
+
+
+## 10 December 2026 — consolidated pending target and source-head readback
+
+The helper workflow currently has nine fixed manual targets:
+
+| Target | Fixed PR | Current head | Status |
+|---|---:|---|---|
+| `dad-bod-hq` | Dad Bod #166 | Previously validated head | **PASS** — run `48278937457` |
+| `dad-bod-docs` | Dad Bod #162 | `90a3fbc63768e774b7e78e4dc73d46963bd29a8c` | **PENDING** — latest PR run failed before steps |
+| `dad-bod-security` | Dad Bod #164 | `9e6d3abcdd0c3d06555775e5a09004db05d33c74` | **PENDING** — stacked on #163; no PR run |
+| `dad-bod-ingest` | Dad Bod #165 | `b2a587b35f0ca1cf4999bbacfb315ccfd194579d` | **PENDING** — latest PR run failed before steps |
+| `dad-bod-journey` | Dad Bod #160 | `fbee4c69c81bc0f01ddc7ca3709351dca96d0b64` | **PENDING** — latest PR run failed before steps |
+| `dad-bod-publish` | Dad Bod #161 | `a67c0002f78dc099c35756f06a2a7657e1e41953` | **PENDING** — latest PR run failed before steps |
+| `home-hq` | Home HQ #9 | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | **PASS** — run `48279435850` (scaffold only) |
+| `home-hq-earning` | Home HQ #7 | `3677a6306118eed4a71a2dedc99750155bb69cb1` | **PENDING** — no run |
+| `home-hq-child-access` | Home HQ #10 | `838bdfa18f46eed44fe924d5c8572073b80c86d5` | **PENDING** — no run |
+
+- Dad Bod PR #162/#163/#165 latest hosted runs have completed failed jobs with `steps=null`; no tests executed. PR #160/#161 show the same pre-step failure pattern. PR #164 is stacked on #163 and has no `pull_request` run.
+- Home HQ #7 and #10 have no PR-triggered hosted runs because they are stacked on the preview integration branch; use the fixed Hq-ci manual targets.
+- No manual dispatch was performed. The connected GitHub action interface does not expose `workflow_dispatch`; user action is required to start the manual targets.
+- Latest Hq-ci workflow commit `a8c696455258d4e1a7b408f0d48f4d1176f7fe18`; README blob/commit pointer `108f2963fabcceb2e4ebddf6e4186607c3b31f40`; current register before this update `1c33ce3ef647a1cdc9f08b2dcceabe76860cb0a8`.
+- All draft PRs remain unmerged and no deployment/live schema change has been performed by these targets.
