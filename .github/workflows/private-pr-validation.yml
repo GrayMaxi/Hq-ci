@@ -181,6 +181,16 @@ jobs:
           fi
 
 
+      - name: Prepare Home HQ PostgreSQL test client
+        if: steps.source.outputs.suite == 'home-hq-earning'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --yes postgresql-client
+          fi
+
       - name: Run Home HQ isolated earning transaction integration tests
         if: steps.source.outputs.suite == 'home-hq-earning'
         shell: bash
