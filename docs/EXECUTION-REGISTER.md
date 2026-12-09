@@ -5,7 +5,7 @@
 
 ## Current status
 
-**Operational — manual CI lane proven for both repositories; a third fixed Dad Bod documentation target is prepared but not yet run.**
+**Operational — two fixed targets have successful runs; four additional fixed validation targets are prepared and awaiting manual dispatch.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
 
@@ -14,7 +14,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 - Created the public helper repository; confirmed visibility, default branch (`main`), and owner admin access.
 - Added the manual-only workflow and operating documentation.
 - Confirmed GitHub recognises the workflow as active.
-- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only three fixed target choices: Dad Bod PR #166, Dad Bod documentation PR #162, and Home HQ PR #9.
+- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only fixed target choices: Dad Bod PR #166/#162/#164/#165 and Home HQ PR #9/#7.
 - The private read token is scoped to exactly `GrayMaxi/dad-bod-hq` and `GrayMaxi/home-hq`, with Contents: Read-only (Metadata read is automatic).
 - Token is used only during the private source-fetch step and is removed before checkout and before validation scripts execute.
 - Validation output is suppressed; public output exposes target, fetched commit SHA, and pass/fail only. No artifacts, caches, logs, source, or build output are uploaded.
@@ -27,7 +27,10 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 |---|---|---|---|---|
 | Dad Bod HQ | `4780b25b818ede2c6e8b24e011bb64bfb88543d3` | [#1](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457) | **PASS** | Existing `scripts/ci/validate.sh`: Node checks, Deno checks/tests, PostgreSQL 17 migration replay |
 | Home HQ | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | [#2](https://github.com/GrayMaxi/Hq-ci/actions/runs/48279435850) | **PASS** | Existing `scripts/ci/validate-scaffold.sh` only |
-| Dad Bod documentation | PR #162 current head `837ee123e026855a76daa7de35a89119cf99f6de` | Not dispatched | **PENDING** | Same Dad Bod full suite; fixed `dad-bod-docs` target added |
+| Dad Bod documentation | PR #162 latest head (see PR) | Not dispatched | **PENDING** | Same Dad Bod full suite; fixed `dad-bod-docs` target |
+| Dad Bod security/migrations | PR #164 latest head `9e6d3abcdd0c3d06555775e5a09004db05d33c74` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-security` target |
+| Dad Bod ingest validation | PR #165 latest head `948d4872bebde87cf5a983b6e99cf2eb9b285047` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-ingest` target |
+| Home HQ earning transaction | PR #7 latest head (see PR) | Not dispatched | **PENDING** | Synthetic PostgreSQL 17 integration suite; fixed `home-hq-earning` target |
 
 Run-level and job-level API responses were checked. The Dad Bod run completed successfully (run ID `48278937457`, job ID `148216012388`); the Home HQ run completed successfully (run ID `48279435850`, job ID `148217725500`). Job steps confirm the intended validation step passed and the other project's validation steps were skipped. Sanitised job output confirms the exact PR head SHA shown above was fetched and tested.
 
@@ -88,3 +91,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Workflow commit: `3b32c0e0a914cdae71799908c874cad22b7f7143`; workflow blob readback: `86462c505e0e633d7ce5177b14c7f67ea73198ba`.
 - Home HQ test harness latest commit: `3d840662ff8565f622b74abe847eaaa461ff87b7`; blob: `03704605907ff4365b2bb1e26c0d856b637dfdd8`.
 - README and this register are documentation only. The target has not yet been manually dispatched. Do not claim the SQL draft passed runtime validation until a successful run completes against the exact current PR #7 head.
+
+
+### Workflow follow-up — Home HQ PostgreSQL client setup
+
+- Added a dedicated preparation step that installs `postgresql-client` only for `home-hq-earning`, without installing Node/Deno or changing the Dad Bod path.
+- Latest workflow commit: `84fc352e6bd6730b8f3bd80e231c4fd4c0cfd809`; workflow blob: `8364665fcb331d7388e95cd1a923df4acf98a65d`.
+- All targets remain manual-only. The four pending targets are not validated until manually dispatched and a successful run is verified against the exact PR head.
