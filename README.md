@@ -24,14 +24,14 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 ## One remaining setup step
 
-Create a **fine-grained personal access token** restricted to exactly:
+Create a **fine-grained personal access token** from GitHub → your profile picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Set a sensible expiry (for example, 90 days), choose **GrayMaxi** as the resource owner, and restrict repository access to exactly:
 
 - `GrayMaxi/dad-bod-hq`
 - `GrayMaxi/home-hq`
 
 Grant **Contents: Read-only** (Metadata read access is automatic). No write, Actions, Administration, Pull requests, Supabase, or Render permissions are required.
 
-Add it to this repository as an Actions secret named:
+Then add it to this repository as an Actions secret: open this repository → Settings → Secrets and variables → Actions → New repository secret. Use the name:
 
 `PRIVATE_REPO_READ_TOKEN`
 
