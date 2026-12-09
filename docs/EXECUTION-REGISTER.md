@@ -46,6 +46,10 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 - Fixed Dad Bod docs target added: `0c531a6628ac7d082e2b217741cfbac4596e3f76`
 - README target mapping update: `e5e404047192ff51f37d104b24e93ee0f6acc330`
 
+## Additional fixed target — not yet run
+
+- The workflow also exposes `dad-bod-docs`, fixed to Dad Bod HQ PR #162 (`837ee123e026855a76daa7de35a89119cf99f6de` at the time of this checkpoint). It runs the same full Dad Bod validation suite. PR #162 is open, draft, and mergeable. This lane was not among the two successful runs above and remains **awaiting validation**. No workflow-dispatch action is available through the connected GitHub tools, so it has not been triggered on the user's behalf.
+
 ## Remaining work / boundaries
 
 - **Home HQ functional validation:** blocked by the current repository/source boundary. Expand tests only after the reviewed private family-app source is imported and its expected behaviour/test fixtures are established. Use synthetic data only.
