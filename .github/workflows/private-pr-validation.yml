@@ -12,6 +12,8 @@ on:
           - dad-bod-docs
           - dad-bod-security
           - dad-bod-ingest
+          - dad-bod-journey
+          - dad-bod-publish
           - home-hq
           - home-hq-earning
           - home-hq-child-access
@@ -76,6 +78,16 @@ jobs:
             dad-bod-ingest)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="165"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-journey)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="160"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-publish)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="161"
               SUITE="dad-bod"
               ;;
             home-hq)
