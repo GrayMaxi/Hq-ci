@@ -28,7 +28,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `home-hq` or `home-hq-earning`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `home-hq`, `home-hq-earning` or `home-hq-child-access`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -58,3 +58,6 @@ The fixed `dad-bod-security` and `dad-bod-ingest` targets validate Dad Bod HQ PR
 
 
 The fixed `home-hq-earning` target fetches Home HQ PR #7 and runs `scripts/ci/validate-earning-transaction.sh` against the helper's disposable PostgreSQL 17 service. The suite creates only synthetic fixtures, applies the draft earning SQL in the isolated test database, and exercises authorisation, week boundaries, idempotency, the $5 cap, owner-consistent foreign keys, rollback and concurrent approvals. It does not connect to live Supabase. The target is prepared but has not yet been dispatched; do not claim the draft SQL has passed runtime tests until the run succeeds.
+
+
+The fixed `home-hq-child-access` target fetches Home HQ PR #10 and runs Deno type checks, child session/PIN helper tests, and `scripts/ci/validate-child-access.sh` against the disposable PostgreSQL 17 service. It receives no production Supabase URL, API key, signing secret, PIN or household data. The target is prepared but has not been manually dispatched; it does not constitute a test pass.
