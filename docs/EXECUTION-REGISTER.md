@@ -131,3 +131,11 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Latest README commit: `0b9676e26488c56a5c5bc1cd6e66d523ab39ae05`.
 - Latest execution-register commit before this pointer: `922de9c9cce50bb00a5f6516d813c6891e8eb779`.
 - All five pending targets (#162, #164, #165, #7, #10) remain manual-only and not dispatched. Two earlier targets (#166 and #9) are the only successful runs.
+
+
+### Child session logout validation — 10 December 2026
+
+- Added `child-session-logout` to the Home HQ child access target's Deno type-check list. The synthetic PostgreSQL suite now tests immediate session revocation independently of PIN rotation and household-wide PIN revocation.
+- Latest workflow commit: `838ceac07fa1bdeb791879bbb16f0db548fbd2d1`; workflow blob `edc22b6dbbb676aa2e7c30ae0af9bee3306cf50d`.
+- Latest README commit: `89250061e9c1c5d13a6571b50c4b76b60fe437d8`.
+- Target remains manual-only and not dispatched.
