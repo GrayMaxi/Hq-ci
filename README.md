@@ -9,6 +9,7 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
   - Dad Bod HQ PR #166 (full suite)
   - Dad Bod HQ documentation PR #162 (full suite)
   - Home HQ PR #9 (scaffold checks only)
+  - Home HQ PR #7 (isolated earning-transaction integration suite)
 - Fetches the pull-request head from the private repository using a narrowly scoped read-only secret.
 - Removes the credential from the job environment before any validation script executes.
 - Executes validation on a fresh GitHub-hosted runner.
@@ -27,7 +28,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest` or `home-hq`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `home-hq` or `home-hq-earning`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -54,3 +55,6 @@ The `dad-bod-docs` target is fixed to Dad Bod HQ PR #162. It runs the same exist
 
 
 The fixed `dad-bod-security` and `dad-bod-ingest` targets validate Dad Bod HQ PR #164 (owner-scoped FK / migration ACL hardening) and PR #165 (source-event input validation), respectively, using the same full suite. They were added on 9 December and still require manual dispatch; no run is claimed.
+
+
+The fixed `home-hq-earning` target fetches Home HQ PR #7 and runs `scripts/ci/validate-earning-transaction.sh` against the helper's disposable PostgreSQL 17 service. The suite creates only synthetic fixtures, applies the draft earning SQL in the isolated test database, and exercises authorisation, week boundaries, idempotency, the $5 cap, owner-consistent foreign keys, rollback and concurrent approvals. It does not connect to live Supabase. The target is prepared but has not yet been dispatched; do not claim the draft SQL has passed runtime tests until the run succeeds.
