@@ -1,0 +1,168 @@
+name: Private HQ PR validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Select one of the two existing private HQ pull requests
+        required: true
+        type: choice
+        options:
+          - dad-bod-hq
+          - home-hq
+
+permissions: {}
+
+concurrency:
+  group: private-hq-validation-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Fetch the approved private pull-request head
+        id: source
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          if [[ -z "${PRIVATE_REPO_READ_TOKEN:-}" ]]; then
+            echo "Required Actions secret PRIVATE_REPO_READ_TOKEN is not configured." >&2
+            exit 1
+          fi
+
+          case "${TARGET}" in
+            dad-bod-hq)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="166"
+              SUITE="dad-bod"
+              ;;
+            home-hq)
+              REPOSITORY="GrayMaxi/home-hq"
+              PR_NUMBER="9"
+              SUITE="home-hq"
+              ;;
+            *)
+              echo "Unsupported target." >&2
+              exit 1
+              ;;
+          esac
+
+          WORK_DIR="${RUNNER_TEMP}/private-hq-source"
+          mkdir -p "${WORK_DIR}"
+
+          # Supply the read-only credential through process environment, never the
+          # clone URL or a persisted Git config. This step alone receives the token.
+          BASIC_AUTH="$(printf 'x-access-token:%s' "${PRIVATE_REPO_READ_TOKEN}" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${BASIC_AUTH}"
+
+          git clone --quiet --no-checkout "https://github.com/${REPOSITORY}.git" "${WORK_DIR}"
+          git -C "${WORK_DIR}" fetch --quiet origin "refs/pull/${PR_NUMBER}/head"
+          COMMIT_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
+
+          unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+
+          # Checkout only after the credential has been removed from this step.
+          git -C "${WORK_DIR}" checkout --quiet --detach "${COMMIT_SHA}"
+
+          echo "work_dir=${WORK_DIR}" >> "${GITHUB_OUTPUT}"
+          echo "suite=${SUITE}" >> "${GITHUB_OUTPUT}"
+          echo "sha=${COMMIT_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "repository=${REPOSITORY}" >> "${GITHUB_OUTPUT}"
+          echo "pr_number=${PR_NUMBER}" >> "${GITHUB_OUTPUT}"
+          echo "Fetched ${REPOSITORY} PR #${PR_NUMBER} at ${COMMIT_SHA}."
+
+      - name: Prepare Dad Bod validation runtime
+        if: steps.source.outputs.suite == 'dad-bod'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          NODE_BIN="$(find /opt/hostedtoolcache/node -type f -path '*/22.*/x64/bin/node' 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "${NODE_BIN}" ]]; then
+            echo "Node.js 22 was not present in the hosted runner tool cache." >&2
+            exit 1
+          fi
+          echo "${NODE_BIN%/node}" >> "${GITHUB_PATH}"
+
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --yes postgresql-client
+          fi
+
+          curl -fsSL https://deno.land/install.sh | DENO_INSTALL="${RUNNER_TEMP}/deno" sh
+          echo "${RUNNER_TEMP}/deno/bin" >> "${GITHUB_PATH}"
+
+      - name: Run the existing Dad Bod full validation suite
+        if: steps.source.outputs.suite == 'dad-bod'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+
+          cd "${WORK_DIR}"
+          if bash scripts/ci/validate.sh >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod HQ full validation suite."
+          else
+            echo "FAIL: Dad Bod HQ full validation suite. Detailed output was withheld to protect private source and data."
+            exit 1
+          fi
+
+      - name: Run the existing Home HQ scaffold validation
+        if: steps.source.outputs.suite == 'home-hq'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+
+          cd "${WORK_DIR}"
+          if bash scripts/ci/validate-scaffold.sh >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ safe public scaffold validation only."
+          else
+            echo "FAIL: Home HQ scaffold validation. Detailed output was withheld to protect private source and data."
+            exit 1
+          fi
+
+      - name: Remove private checkout and temporary files
+        if: always()
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set +e
+          if [[ -n "${WORK_DIR:-}" ]]; then
+            rm -rf -- "${WORK_DIR}"
+          fi
+          rm -f "${RUNNER_TEMP}/private-hq-validation.log"
