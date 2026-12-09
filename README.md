@@ -27,7 +27,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs` or `home-hq`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest` or `home-hq`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -51,3 +51,6 @@ A failed validation is reported as failed without exposing raw test output in pu
 
 
 The `dad-bod-docs` target is fixed to Dad Bod HQ PR #162. It runs the same existing full Dad Bod validation suite against that documentation branch; it does not validate any other PR or arbitrary ref. This target has been added but has not yet been dispatched.
+
+
+The fixed `dad-bod-security` and `dad-bod-ingest` targets validate Dad Bod HQ PR #164 (owner-scoped FK / migration ACL hardening) and PR #165 (source-event input validation), respectively, using the same full suite. They were added on 9 December and still require manual dispatch; no run is claimed.
