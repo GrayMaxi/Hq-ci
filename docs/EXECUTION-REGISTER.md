@@ -175,3 +175,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Added `deno lint` for all child access shared helpers and four Edge Functions before Deno tests and PostgreSQL integration.
 - Latest workflow commit `3030b9bbf532e9688ab1a340db3e82d6a37d141b`; workflow blob `0d1ea608423261257a3fdfca79e1029875be590d`.
 - Target remains manual-only and unrun.
+
+
+### Latest documentation pointer — 10 December 2026
+
+- Latest README commit: `fb5540ac929c758c5da3d05fc4172fb885945b5d`.
+- Latest execution-register predecessor: `62dffb43cf7bd12289506240d31e60f0b99587bd`.
+- Latest workflow commit remains `3030b9bbf532e9688ab1a340db3e82d6a37d141b`.
