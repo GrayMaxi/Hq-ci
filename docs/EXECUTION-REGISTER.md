@@ -39,11 +39,14 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 - Workflow hardening: `4f14658d8bf4112825bce9037dd8b061e39325ea`
 - README setup instructions: `457b30c458d4aed07ca5697e088f453443dac84b`
 - Register and handover checkpoint: `6ca2f15f94a5f1647d30f3d2f6789532425619e8`
+- Successful CI runs recorded in register: `ec11c70bdf691afdfc4423fa6a4107ddaf943737`
+- Register Markdown formatting correction: `3f08ae5bbb9b5edd296fc38e1c1705a4cebaeef8`
+- README operational status and run links: `d5ee59a4d8d4f23fedd9aaf38b01a747cbf6d042`
 
 ## Remaining work / boundaries
 
 - **Home HQ functional validation:** blocked by the current repository/source boundary. Expand tests only after the reviewed private family-app source is imported and its expected behaviour/test fixtures are established. Use synthetic data only.
-- **PR status integration:** no check/status has been written back to either private PR. The successful results currently live in Hq-ci Actions.
+- **PR status integration:** GitHub API checks confirmed zero commit statuses on both tested private PR SHAs; no check/status has been written back. The successful results currently live in Hq-ci Actions. The existing read-only token cannot publish statuses, and it must not be broadened just for convenience.
 - **Automation:** workflow remains manual-only. No schedule, automatic failover, automatic merge, or production promotion is configured.
 - **Production:** no Render worker, Supabase access, production deployment, or repository merge was configured by this work.
 - **Service limits:** public-repository hosted runner use avoids the private-repository included-minutes bottleneck for this workflow, but GitHub still applies service, concurrency, execution-time, API, and abuse controls.
