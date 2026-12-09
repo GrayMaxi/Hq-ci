@@ -5,11 +5,14 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
 ## Current operating model
 
 - Runs only when the repository owner manually dispatches the workflow.
-- Validates only the three fixed, already-approved open pull requests:
+- Validates only fixed, already-approved open pull requests:
   - Dad Bod HQ PR #166 (full suite)
   - Dad Bod HQ documentation PR #162 (full suite)
+  - Dad Bod HQ security/migrations PR #164 (full suite)
+  - Dad Bod HQ ingest validation PR #165 (full suite)
   - Home HQ PR #9 (scaffold checks only)
   - Home HQ PR #7 (isolated earning-transaction integration suite)
+  - Home HQ PR #10 (child PIN/session Deno + PostgreSQL tests)
 - Fetches the pull-request head from the private repository using a narrowly scoped read-only secret.
 - Removes the credential from the job environment before any validation script executes.
 - Executes validation on a fresh GitHub-hosted runner.
@@ -37,7 +40,9 @@ Latest verified runs:
 ## Validation scope
 
 - Dad Bod HQ: runs the existing `scripts/ci/validate.sh` shared full suite, including Node checks, Deno checks/tests, and PostgreSQL 17 migration replay.
-- Home HQ: runs the existing `scripts/ci/validate-scaffold.sh` only. This is the reviewed public deployment scaffold/privacy boundary, **not** a functional or security validation of the private family application.
+- Home HQ PR #9: runs the existing `scripts/ci/validate-scaffold.sh` only. This is the reviewed public deployment scaffold/privacy boundary, **not** a functional or security validation of the private family application.
+- Home HQ PR #7: runs the synthetic PostgreSQL 17 earning-transaction integration suite against a disposable local database; it does not connect to live Supabase.
+- Home HQ PR #10: runs Deno Edge Function type checks, child-session/PIN helper tests, and a synthetic PostgreSQL 17 child-access suite; it does not receive live Supabase secrets or family data.
 
 A failed validation is reported as failed without exposing raw test output in public logs. Detailed failure diagnosis must be performed in a trusted private environment; do not weaken log suppression to expose private source or data.
 
