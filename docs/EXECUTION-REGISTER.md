@@ -31,6 +31,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 | Dad Bod security/migrations | PR #164 latest head `9e6d3abcdd0c3d06555775e5a09004db05d33c74` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-security` target |
 | Dad Bod ingest validation | PR #165 latest head `948d4872bebde87cf5a983b6e99cf2eb9b285047` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-ingest` target |
 | Home HQ earning transaction | PR #7 latest head (see PR) | Not dispatched | **PENDING** | Synthetic PostgreSQL 17 integration suite; fixed `home-hq-earning` target |
+| Home HQ child access | PR #10 latest head (see PR) | Not dispatched | **PENDING** | Deno type checks/tests + synthetic PostgreSQL 17 child session suite; fixed `home-hq-child-access` target |
 
 Run-level and job-level API responses were checked. The Dad Bod run completed successfully (run ID `48278937457`, job ID `148216012388`); the Home HQ run completed successfully (run ID `48279435850`, job ID `148217725500`). Job steps confirm the intended validation step passed and the other project's validation steps were skipped. Sanitised job output confirms the exact PR head SHA shown above was fetched and tested.
 
@@ -72,7 +73,7 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 
 ## Handover
 
-The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ PR #9. A third fixed target, Dad Bod documentation PR #162, has been added to the workflow but still requires one manual dispatch and result verification. The user does not need to repeat token setup. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
+The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ PR #9. Five additional fixed targets (#162, #164, #165, #7 and #10) are prepared and awaiting manual dispatch/result verification. The user does not need to repeat token setup. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
 
 
 ## 7. Expanded fixed-target validation lanes (9 December 2026)
@@ -97,7 +98,7 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 
 - Added a dedicated preparation step that installs `postgresql-client` only for `home-hq-earning`, without installing Node/Deno or changing the Dad Bod path.
 - Latest workflow commit: `84fc352e6bd6730b8f3bd80e231c4fd4c0cfd809`; workflow blob: `8364665fcb331d7388e95cd1a923df4acf98a65d`.
-- All targets remain manual-only. The four pending targets are not validated until manually dispatched and a successful run is verified against the exact PR head.
+- All targets remain manual-only. The five pending targets are not validated until manually dispatched and a successful run is verified against the exact PR head.
 
 
 ## 10 December 2026 — Home HQ child access validation lane
@@ -107,3 +108,11 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - It fetches only PR #10's fixed head. The read-only source-fetch token is removed before validation; no live Supabase URL/key, signing secret, PIN or family data is supplied to the test process.
 - Workflow commit `dd82459ca17c9b73a22ea2a2b9fc6ac826de80e1`; workflow blob `2a3cb662ff203d2286e5e6f924fe40a494a50e12`.
 - Target is prepared but not manually dispatched. No runtime pass is claimed.
+
+
+### Current register pointer — 10 December 2026
+
+- Latest workflow commit: `dd82459ca17c9b73a22ea2a2b9fc6ac826de80e1`.
+- Latest README commit: `0cf3d9823d27aa7f7876263b352d3c456da72606`.
+- Latest execution-register commit: `f9f56b51199e6539987b39c132f043e219e0d5a6`.
+- The Home HQ child access target is manual-only and not yet run. It is source-only and uses synthetic fixtures; no live Supabase secrets or data are passed to the validation step.
