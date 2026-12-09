@@ -13,6 +13,7 @@ on:
           - dad-bod-security
           - dad-bod-ingest
           - home-hq
+          - home-hq-earning
 
 permissions: {}
 
@@ -80,6 +81,11 @@ jobs:
               REPOSITORY="GrayMaxi/home-hq"
               PR_NUMBER="9"
               SUITE="home-hq"
+              ;;
+            home-hq-earning)
+              REPOSITORY="GrayMaxi/home-hq"
+              PR_NUMBER="7"
+              SUITE="home-hq-earning"
               ;;
             *)
               echo "Unsupported target." >&2
@@ -171,6 +177,27 @@ jobs:
             echo "PASS: Home HQ safe public scaffold validation only."
           else
             echo "FAIL: Home HQ scaffold validation. Detailed output was withheld to protect private source and data."
+            exit 1
+          fi
+
+
+      - name: Run Home HQ isolated earning transaction integration tests
+        if: steps.source.outputs.suite == 'home-hq-earning'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+
+          cd "${WORK_DIR}"
+          if bash scripts/ci/validate-earning-transaction.sh >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ isolated earning transaction integration suite."
+          else
+            echo "FAIL: Home HQ earning transaction integration suite. Detailed output was withheld to protect private source and data."
             exit 1
           fi
 
