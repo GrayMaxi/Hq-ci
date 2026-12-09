@@ -161,3 +161,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Added `bash -n` before every shell validation script: Dad Bod full suite, Home HQ scaffold, Home HQ earning integration, and Home HQ child-access integration.
 - Latest workflow commit: `0d9473651189db7c6ce68c8c3de5c02906340353`; workflow blob `aad7f7b76b6157336e89b19c852aa1cdd8e09d12`.
 - This adds a syntax gate only; no CI target has been dispatched and no script has been runtime-tested.
+
+
+### Documentation pointer update — 10 December 2026
+
+- Latest README commit: `64322f4c7758c864888853834af6c942b7388c8c`.
+- Latest execution-register commit before this pointer: `0a57071f82ce4acba153d030a9556315c533fdc9`.
+- Latest workflow commit remains `0d9473651189db7c6ce68c8c3de5c02906340353`.
