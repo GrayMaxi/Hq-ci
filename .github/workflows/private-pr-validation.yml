@@ -160,6 +160,7 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
+          bash -n scripts/ci/validate.sh
           if bash scripts/ci/validate.sh >"${LOG_FILE}" 2>&1; then
             echo "PASS: Dad Bod HQ full validation suite."
           else
@@ -179,6 +180,7 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
+          bash -n scripts/ci/validate-scaffold.sh
           if bash scripts/ci/validate-scaffold.sh >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ safe public scaffold validation only."
           else
