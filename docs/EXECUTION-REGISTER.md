@@ -5,7 +5,7 @@
 
 ## Current status
 
-**Operational — manual CI lane proven for both approved private repositories.**
+**Operational — manual CI lane proven for both repositories; a third fixed Dad Bod documentation target is prepared but not yet run.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
 
@@ -14,7 +14,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 - Created the public helper repository; confirmed visibility, default branch (`main`), and owner admin access.
 - Added the manual-only workflow and operating documentation.
 - Confirmed GitHub recognises the workflow as active.
-- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only a fixed target choice.
+- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only three fixed target choices: Dad Bod PR #166, Dad Bod documentation PR #162, and Home HQ PR #9.
 - The private read token is scoped to exactly `GrayMaxi/dad-bod-hq` and `GrayMaxi/home-hq`, with Contents: Read-only (Metadata read is automatic).
 - Token is used only during the private source-fetch step and is removed before checkout and before validation scripts execute.
 - Validation output is suppressed; public output exposes target, fetched commit SHA, and pass/fail only. No artifacts, caches, logs, source, or build output are uploaded.
@@ -27,6 +27,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 |---|---|---|---|---|
 | Dad Bod HQ | `4780b25b818ede2c6e8b24e011bb64bfb88543d3` | [#1](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457) | **PASS** | Existing `scripts/ci/validate.sh`: Node checks, Deno checks/tests, PostgreSQL 17 migration replay |
 | Home HQ | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | [#2](https://github.com/GrayMaxi/Hq-ci/actions/runs/48279435850) | **PASS** | Existing `scripts/ci/validate-scaffold.sh` only |
+| Dad Bod documentation | PR #162 current head `837ee123e026855a76daa7de35a89119cf99f6de` | Not dispatched | **PENDING** | Same Dad Bod full suite; fixed `dad-bod-docs` target added |
 
 Run-level and job-level API responses were checked. The Dad Bod run completed successfully (run ID `48278937457`, job ID `148216012388`); the Home HQ run completed successfully (run ID `48279435850`, job ID `148217725500`). Job steps confirm the intended validation step passed and the other project's validation steps were skipped. Sanitised job output confirms the exact PR head SHA shown above was fetched and tested.
 
@@ -42,6 +43,8 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 - Successful CI runs recorded in register: `ec11c70bdf691afdfc4423fa6a4107ddaf943737`
 - Register Markdown formatting correction: `3f08ae5bbb9b5edd296fc38e1c1705a4cebaeef8`
 - README operational status and run links: `d5ee59a4d8d4f23fedd9aaf38b01a747cbf6d042`
+- Fixed Dad Bod docs target added: `0c531a6628ac7d082e2b217741cfbac4596e3f76`
+- README target mapping update: `e5e404047192ff51f37d104b24e93ee0f6acc330`
 
 ## Remaining work / boundaries
 
@@ -62,4 +65,4 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 
 ## Handover
 
-The CI workaround is **operational and proven** for the two approved PRs. The user does not need to repeat token setup or dispatch these initial tests. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
+The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ PR #9. A third fixed target, Dad Bod documentation PR #162, has been added to the workflow but still requires one manual dispatch and result verification. The user does not need to repeat token setup. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
