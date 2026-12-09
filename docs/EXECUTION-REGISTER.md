@@ -70,3 +70,11 @@ Run-level and job-level API responses were checked. The Dad Bod run completed su
 ## Handover
 
 The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ PR #9. A third fixed target, Dad Bod documentation PR #162, has been added to the workflow but still requires one manual dispatch and result verification. The user does not need to repeat token setup. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
+
+
+## 7. Expanded fixed-target validation lanes (9 December 2026)
+
+- Extended the manual-only workflow with two fixed Dad Bod targets: `dad-bod-security` → PR #164 and `dad-bod-ingest` → PR #165. Both use the existing full Dad Bod validation suite and the same read-only private-source fetch boundary. No arbitrary repository/ref/command inputs, new credentials, triggers or permissions were added.
+- Workflow commit: `01a98750414e91d095598c52bb32699444371e94`; file blob readback: `24b295d60fae7787252dec162281f43b6ff8ac80`.
+- README updated to list both targets. These lanes are **not yet dispatched** because the connected GitHub action surface does not expose workflow_dispatch. User can manually select either target in the Hq-ci Actions UI. Do not report either PR as validated until a run completes successfully against the current head SHA.
+- No source PR was merged, no production service/database changed, and no additional token scope or secret was introduced.
