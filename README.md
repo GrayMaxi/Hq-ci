@@ -5,9 +5,10 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
 ## Current operating model
 
 - Runs only when the repository owner manually dispatches the workflow.
-- Validates only the two already-approved open pull requests:
-  - Dad Bod HQ PR #166
-  - Home HQ PR #9
+- Validates only the three fixed, already-approved open pull requests:
+  - Dad Bod HQ PR #166 (full suite)
+  - Dad Bod HQ documentation PR #162 (full suite)
+  - Home HQ PR #9 (scaffold checks only)
 - Fetches the pull-request head from the private repository using a narrowly scoped read-only secret.
 - Removes the credential from the job environment before any validation script executes.
 - Executes validation on a fresh GitHub-hosted runner.
@@ -26,7 +27,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select either `dad-bod-hq` or `home-hq`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs` or `home-hq`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -47,3 +48,6 @@ A failed validation is reported as failed without exposing raw test output in pu
 - Never add source files, private logs, test fixtures, application data, credentials, or build artifacts here.
 - Keep the token read-only and limited to the two repositories above.
 - Revoke the token if this repository or its default-branch workflow is compromised.
+
+
+The `dad-bod-docs` target is fixed to Dad Bod HQ PR #162. It runs the same existing full Dad Bod validation suite against that documentation branch; it does not validate any other PR or arbitrary ref. This target has been added but has not yet been dispatched.
