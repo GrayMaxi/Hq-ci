@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - dad-bod-hq
+          - dad-bod-docs
           - home-hq
 
 permissions: {}
@@ -56,6 +57,11 @@ jobs:
             dad-bod-hq)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="166"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-docs)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="162"
               SUITE="dad-bod"
               ;;
             home-hq)
