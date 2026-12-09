@@ -30,6 +30,8 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 | Dad Bod documentation | PR #162 latest head (see PR) | Not dispatched | **PENDING** | Same Dad Bod full suite; fixed `dad-bod-docs` target |
 | Dad Bod security/migrations | PR #164 latest head `9e6d3abcdd0c3d06555775e5a09004db05d33c74` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-security` target |
 | Dad Bod ingest validation | PR #165 latest head `948d4872bebde87cf5a983b6e99cf2eb9b285047` | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-ingest` target |
+| Dad Bod Journey levelling | PR #160 latest head (see PR) | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-journey` target |
+| Dad Bod privacy-safe publish | PR #161 latest head (see PR) | Not dispatched | **PENDING** | Full Dad Bod suite; fixed `dad-bod-publish` target |
 | Home HQ earning transaction | PR #7 latest head (see PR) | Not dispatched | **PENDING** | Synthetic PostgreSQL 17 integration suite; fixed `home-hq-earning` target |
 | Home HQ child access | PR #10 latest head (see PR) | Not dispatched | **PENDING** | Deno type checks/tests + synthetic PostgreSQL 17 child session suite; fixed `home-hq-child-access` target |
 
@@ -189,3 +191,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Child access target now reuses the shared PostgreSQL-client preparation step and installs only Deno in its dedicated runtime step; removes duplicate package-manager work.
 - Latest workflow commit `ceecfb92fa6f39941aeb000dac81c3aba322f0c3`; workflow blob `0538d4944952aa1794c1bc453c2a8e136ba80378`.
 - Validation targets remain manual-only and unrun.
+
+
+### Additional Dad Bod feature targets — 10 December 2026
+
+- Added fixed `dad-bod-journey` → PR #160 and `dad-bod-publish` → PR #161. Both run the full Dad Bod validation suite against the exact PR head using the existing isolated PostgreSQL 17 service and `bash -n` preflight.
+- Workflow commit `65b04432a5002bee52fb058f010d8629ae7ed0b8`; workflow blob `a8c696455258d4e1a7b408f0d48f4d1176f7fe18`.
+- Both targets are manual-only and not yet dispatched.
