@@ -251,6 +251,24 @@ jobs:
             exit 1
           fi
 
+      - name: Lint Home HQ child access Edge Functions
+        if: steps.source.outputs.suite == 'home-hq-child-access'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          if deno lint supabase/functions/_shared/child-session.ts supabase/functions/_shared/child-access-http.ts supabase/functions/parent-manage-child-access/index.ts supabase/functions/child-unlock/index.ts supabase/functions/child-session-check/index.ts supabase/functions/child-session-logout/index.ts >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ child access Deno lint."
+          else
+            echo "FAIL: Home HQ child access Deno lint. Detailed output withheld."
+            exit 1
+          fi
+
       - name: Test Home HQ child session and PIN helpers
         if: steps.source.outputs.suite == 'home-hq-child-access'
         shell: bash
