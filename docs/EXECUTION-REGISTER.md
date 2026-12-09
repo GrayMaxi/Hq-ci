@@ -5,7 +5,7 @@
 
 ## Current status
 
-**Operational — two fixed targets have successful runs; four additional fixed validation targets are prepared and awaiting manual dispatch.**
+**Operational — two fixed targets have successful runs; five additional fixed validation targets are prepared and awaiting manual dispatch.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
 
@@ -14,7 +14,7 @@ The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TO
 - Created the public helper repository; confirmed visibility, default branch (`main`), and owner admin access.
 - Added the manual-only workflow and operating documentation.
 - Confirmed GitHub recognises the workflow as active.
-- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only fixed target choices: Dad Bod PR #166/#162/#164/#165 and Home HQ PR #9/#7.
+- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only fixed target choices: Dad Bod PR #166/#162/#164/#165 and Home HQ PR #9/#7/#10.
 - The private read token is scoped to exactly `GrayMaxi/dad-bod-hq` and `GrayMaxi/home-hq`, with Contents: Read-only (Metadata read is automatic).
 - Token is used only during the private source-fetch step and is removed before checkout and before validation scripts execute.
 - Validation output is suppressed; public output exposes target, fetched commit SHA, and pass/fail only. No artifacts, caches, logs, source, or build output are uploaded.
@@ -98,3 +98,12 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Added a dedicated preparation step that installs `postgresql-client` only for `home-hq-earning`, without installing Node/Deno or changing the Dad Bod path.
 - Latest workflow commit: `84fc352e6bd6730b8f3bd80e231c4fd4c0cfd809`; workflow blob: `8364665fcb331d7388e95cd1a923df4acf98a65d`.
 - All targets remain manual-only. The four pending targets are not validated until manually dispatched and a successful run is verified against the exact PR head.
+
+
+## 10 December 2026 — Home HQ child access validation lane
+
+- Added fixed manual target `home-hq-child-access` → Home HQ PR #10.
+- The target installs PostgreSQL client and Deno, type-checks the three Edge Functions, runs Deno child token/PIN tests, and executes `scripts/ci/validate-child-access.sh` against the disposable PostgreSQL 17 service.
+- It fetches only PR #10's fixed head. The read-only source-fetch token is removed before validation; no live Supabase URL/key, signing secret, PIN or family data is supplied to the test process.
+- Workflow commit `dd82459ca17c9b73a22ea2a2b9fc6ac826de80e1`; workflow blob `2a3cb662ff203d2286e5e6f924fe40a494a50e12`.
+- Target is prepared but not manually dispatched. No runtime pass is claimed.
