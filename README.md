@@ -10,6 +10,8 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
   - Dad Bod HQ documentation PR #162 (full suite)
   - Dad Bod HQ security/migrations PR #164 (full suite)
   - Dad Bod HQ ingest validation PR #165 (full suite)
+  - Dad Bod HQ Journey levelling PR #160 (full suite)
+  - Dad Bod HQ privacy-safe publish PR #161 (full suite)
   - Home HQ PR #9 (scaffold checks only)
   - Home HQ PR #7 (isolated earning-transaction integration suite)
   - Home HQ PR #10 (child PIN/session Deno + PostgreSQL tests)
@@ -31,7 +33,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `home-hq`, `home-hq-earning` or `home-hq-child-access`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `home-hq`, `home-hq-earning` or `home-hq-child-access`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
