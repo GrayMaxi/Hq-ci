@@ -4,12 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Select one of the two existing private HQ pull requests
+        description: Select a fixed private HQ pull request
         required: true
         type: choice
         options:
           - dad-bod-hq
           - dad-bod-docs
+          - dad-bod-security
+          - dad-bod-ingest
           - home-hq
 
 permissions: {}
@@ -62,6 +64,16 @@ jobs:
             dad-bod-docs)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="162"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-security)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="164"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-ingest)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="165"
               SUITE="dad-bod"
               ;;
             home-hq)
