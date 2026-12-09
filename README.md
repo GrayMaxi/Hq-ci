@@ -22,22 +22,15 @@ GitHub provides standard hosted runner minutes without charge for public reposit
 
 Public runner use is not an unlimited guarantee: GitHub still applies concurrency, execution-time, API, and abuse controls.
 
-## One remaining setup step
+## Setup status
 
-Create a **fine-grained personal access token** from GitHub → your profile picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Set a sensible expiry (for example, 90 days), choose **GrayMaxi** as the resource owner, and restrict repository access to exactly:
+The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-- `GrayMaxi/dad-bod-hq`
-- `GrayMaxi/home-hq`
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select either `dad-bod-hq` or `home-hq`. The workflow remains manual-only.
 
-Grant **Contents: Read-only** (Metadata read access is automatic). No write, Actions, Administration, Pull requests, Supabase, or Render permissions are required.
-
-Then add it to this repository as an Actions secret: open this repository → Settings → Secrets and variables → Actions → New repository secret. Use the name:
-
-`PRIVATE_REPO_READ_TOKEN`
-
-Do not paste the token into chat, a file, a workflow input, or a commit. Do not use a classic PAT.
-
-Once the secret is configured, open **Actions → Private HQ PR validation → Run workflow** and select one target. The workflow is manual-only by design.
+Latest verified runs:
+- [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
+- [Home HQ PR #9 — scaffold validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48279435850).
 
 ## Validation scope
 
