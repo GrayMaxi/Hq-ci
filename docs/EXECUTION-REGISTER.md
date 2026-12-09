@@ -139,3 +139,11 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Latest workflow commit: `838ceac07fa1bdeb791879bbb16f0db548fbd2d1`; workflow blob `edc22b6dbbb676aa2e7c30ae0af9bee3306cf50d`.
 - Latest README commit: `89250061e9c1c5d13a6571b50c4b76b60fe437d8`.
 - Target remains manual-only and not dispatched.
+
+
+### Latest Hq-ci source pointers — 10 December 2026
+
+- Workflow commit: `838ceac07fa1bdeb791879bbb16f0db548fbd2d1`.
+- README commit: `89250061e9c1c5d13a6571b50c4b76b60fe437d8`.
+- Execution register current predecessor: `12899221d0f72e8d94d8be51d7ac610ac41199f8`.
+- Home HQ PR #10 child access suite now includes logout type-check and SQL test coverage. Still pending manual dispatch.
