@@ -3,17 +3,34 @@
 **Checkpoint:** 2026-12-09  
 **Repository:** `GrayMaxi/Hq-ci` (public automation-only repository)
 
+## Current status
+
+<badge>Operational — manual CI lane proven for both approved private repositories</badge>
+
+The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
+
 ## Completed
 
-- Created the empty public helper repository. Confirmed its visibility, default branch (`main`), and owner admin access.
-- Added `README.md` documenting the private-source boundary, manual-only operating model, least-privilege credential requirement, validation scope, and setup instructions.
-- Added `.github/workflows/private-pr-validation.yml`.
-- Confirmed GitHub recognises the workflow and reports it as **active**.
-- Read the workflow and README back from GitHub after committing.
-- The workflow uses no third-party Actions. It declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only a fixed target choice.
-- The private read token is used only to fetch the selected PR ref. It is removed from the environment before checkout and before any validation script runs.
-- Validation output is suppressed; only target, commit SHA, and pass/fail are emitted. No artifacts, caches, logs, source, or build output are uploaded.
-- Dad Bod and Home HQ source repositories remain private and unchanged by this helper setup.
+- Created the public helper repository; confirmed visibility, default branch (`main`), and owner admin access.
+- Added the manual-only workflow and operating documentation.
+- Confirmed GitHub recognises the workflow as active.
+- Confirmed the workflow uses no third-party Actions, declares no GitHub token permissions, has no push/PR/schedule trigger, and accepts only a fixed target choice.
+- The private read token is scoped to exactly `GrayMaxi/dad-bod-hq` and `GrayMaxi/home-hq`, with Contents: Read-only (Metadata read is automatic).
+- Token is used only during the private source-fetch step and is removed before checkout and before validation scripts execute.
+- Validation output is suppressed; public output exposes target, fetched commit SHA, and pass/fail only. No artifacts, caches, logs, source, or build output are uploaded.
+- Dad Bod HQ and Home HQ source repositories remain private. No application source, PR, production service, database, or deployment was modified by this helper setup.
+- Both approved PRs were confirmed open, draft, and mergeable after the runs.
+
+## Verified workflow runs
+
+| Target | Private PR head tested | Run | Result | Scope |
+|---|---|---|---|---|
+| Dad Bod HQ | `4780b25b818ede2c6e8b24e011bb64bfb88543d3` | [#1](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457) | **PASS** | Existing `scripts/ci/validate.sh`: Node checks, Deno checks/tests, PostgreSQL 17 migration replay |
+| Home HQ | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | [#2](https://github.com/GrayMaxi/Hq-ci/actions/runs/48279435850) | **PASS** | Existing `scripts/ci/validate-scaffold.sh` only |
+
+Run-level and job-level API responses were checked. The Dad Bod run completed successfully (run ID `48278937457`, job ID `148216012388`); the Home HQ run completed successfully (run ID `48279435850`, job ID `148217725500`). Job steps confirm the intended validation step passed and the other project's validation steps were skipped. Sanitised job output confirms the exact PR head SHA shown above was fetched and tested.
+
+**Scope qualification:** Home HQ validation is a safe public deployment scaffold/privacy-boundary check. It is not a functional, authorisation, privacy, or security validation of the private family application. Do not describe it as a full app test or release approval.
 
 ## Current commits
 
@@ -21,38 +38,25 @@
 - Workflow initial: `6742edc50a9ca0b6d998487f01b31d981966500d`
 - Workflow hardening: `4f14658d8bf4112825bce9037dd8b061e39325ea`
 - README setup instructions: `457b30c458d4aed07ca5697e088f453443dac84b`
+- Register and handover checkpoint: `6ca2f15f94a5f1647d30f3d2f6789532425619e8`
 
-## Validation scope
+## Remaining work / boundaries
 
-| Target | Fixed source | Validation performed by workflow |
-|---|---|---|
-| Dad Bod HQ | PR #166 | Existing `scripts/ci/validate.sh`: Node checks, Deno checks/tests, PostgreSQL 17 migration replay |
-| Home HQ | PR #9 | Existing `scripts/ci/validate-scaffold.sh` only; not the private family application's functional/security validation |
+- **Home HQ functional validation:** blocked by the current repository/source boundary. Expand tests only after the reviewed private family-app source is imported and its expected behaviour/test fixtures are established. Use synthetic data only.
+- **PR status integration:** no check/status has been written back to either private PR. The successful results currently live in Hq-ci Actions.
+- **Automation:** workflow remains manual-only. No schedule, automatic failover, automatic merge, or production promotion is configured.
+- **Production:** no Render worker, Supabase access, production deployment, or repository merge was configured by this work.
+- **Service limits:** public-repository hosted runner use avoids the private-repository included-minutes bottleneck for this workflow, but GitHub still applies service, concurrency, execution-time, API, and abuse controls.
+- **Credential lifecycle:** the fine-grained token must be rotated/revoked at expiry or if the helper repository/default branch is compromised. Do not broaden its permissions.
+- **Execution risk:** private validation code runs on a GitHub-hosted runner and could theoretically exfiltrate its own checked-out source over network egress. The read token is absent during tests and no other secrets are supplied. Manual dispatch and fixed PR targets reduce exposure but do not make arbitrary code execution risk-free.
 
-Latest observed PR heads at this checkpoint:
-- Dad Bod HQ PR #166: `4780b25b818ede2c6e8b24e011bb64bfb88543d3`
-- Home HQ PR #9: `4bb8b2a61db6644befe55751e2db6f4ff187f779`
+## Next actions (assistant-owned where possible)
 
-Both PRs remain open, draft, and mergeable. Neither was modified or merged by this work.
-
-## Awaiting owner action
-
-1. Create a fine-grained personal access token restricted to exactly `GrayMaxi/dad-bod-hq` and `GrayMaxi/home-hq`.
-2. Grant only **Contents: Read-only** (Metadata read is automatic).
-3. Set a sensible expiry; do not use a classic PAT.
-4. Add the token to `GrayMaxi/Hq-ci` as Actions secret `PRIVATE_REPO_READ_TOKEN`.
-5. Manually dispatch **Actions → Private HQ PR validation** for one target.
-6. Inspect the run result. A successful GitHub workflow registration is not proof that the private fetch or tests have passed.
-
-## Not completed / not claimed
-
-- No workflow run has been executed; the required secret does not yet exist.
-- Private source fetch, token scope, Node/Deno runtime setup, PostgreSQL migration replay, and both validation paths remain unverified on this runner.
-- No status/check has been written back to either private PR.
-- No schedule, automatic failover, production deployment, Render worker, Supabase access, or repository merge has been configured.
-- Public runner use removes the private-repository included-minutes bottleneck for standard hosted runners, but GitHub still applies service limits and controls.
-- Running private validation code on a GitHub-hosted runner entails trusting the checked-out code not to exfiltrate its own source over network egress. The token is absent during test execution; no other secrets are provided. Manual dispatch and fixed PR targets reduce exposure but do not make arbitrary code execution risk-free.
+1. Preserve the current manual-only, fixed-target security boundary.
+2. Improve the Home HQ test suite only when reviewed app source and safe synthetic fixtures exist.
+3. Consider PR status reporting only after designing a narrowly scoped, auditable write-back mechanism; do not add write permissions to the current read token.
+4. Re-run the relevant target after changes to the workflow or its validation scripts and record exact run IDs and SHAs here.
 
 ## Handover
 
-The next and only required owner action is the fine-grained read-only token and repository secret. Do not create Render services, broaden token permissions, expose either private repository, or change the existing PRs merely to enable this lane. After the first run, inspect the result and harden/fix only what evidence requires.
+The CI workaround is **operational and proven** for the two approved PRs. The user does not need to repeat token setup or dispatch these initial tests. Continue from the remaining-work list above. Do not provision paid infrastructure, alter app data, merge PRs, or weaken the private-source boundary without the required separate approval.
