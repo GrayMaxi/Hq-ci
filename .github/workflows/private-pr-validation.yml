@@ -75,6 +75,7 @@ jobs:
           # Supply the read-only credential through process environment, never the
           # clone URL or a persisted Git config. This step alone receives the token.
           BASIC_AUTH="$(printf 'x-access-token:%s' "${PRIVATE_REPO_READ_TOKEN}" | base64 -w0)"
+          export GIT_TERMINAL_PROMPT=0
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0="http.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${BASIC_AUTH}"
@@ -83,7 +84,7 @@ jobs:
           git -C "${WORK_DIR}" fetch --quiet origin "refs/pull/${PR_NUMBER}/head"
           COMMIT_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
 
-          unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_TERMINAL_PROMPT
 
           # Checkout only after the credential has been removed from this step.
           git -C "${WORK_DIR}" checkout --quiet --detach "${COMMIT_SHA}"
