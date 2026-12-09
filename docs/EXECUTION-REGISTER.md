@@ -182,3 +182,10 @@ The CI workaround is **operational and proven** for Dad Bod PR #166 and Home HQ 
 - Latest README commit: `fb5540ac929c758c5da3d05fc4172fb885945b5d`.
 - Latest execution-register predecessor: `62dffb43cf7bd12289506240d31e60f0b99587bd`.
 - Latest workflow commit remains `3030b9bbf532e9688ab1a340db3e82d6a37d141b`.
+
+
+### Runner setup deduplicated — 10 December 2026
+
+- Child access target now reuses the shared PostgreSQL-client preparation step and installs only Deno in its dedicated runtime step; removes duplicate package-manager work.
+- Latest workflow commit `ceecfb92fa6f39941aeb000dac81c3aba322f0c3`; workflow blob `0538d4944952aa1794c1bc453c2a8e136ba80378`.
+- Validation targets remain manual-only and unrun.
