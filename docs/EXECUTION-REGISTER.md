@@ -214,10 +214,13 @@ The helper workflow currently has nine fixed manual targets:
 | `dad-bod-publish` | Dad Bod #161 | `a67c0002f78dc099c35756f06a2a7657e1e41953` | **PENDING** — latest PR run failed before steps |
 | `home-hq` | Home HQ #9 | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | **PASS** — run `48279435850` (scaffold only) |
 | `home-hq-earning` | Home HQ #7 | `3677a6306118eed4a71a2dedc99750155bb69cb1` | **PENDING** — no run |
-| `home-hq-child-access` | Home HQ #10 | `838bdfa18f46eed44fe924d5c8572073b80c86d5` | **PENDING** — no run |
+| `home-hq-child-access` | Home HQ #10 | `f26d30422dc2c03b6edb5eed1e2f4efabb0f399d` | **PENDING** — no run |
 
 - Dad Bod PR #162/#163/#165 latest hosted runs have completed failed jobs with `steps=null`; no tests executed. PR #160/#161 show the same pre-step failure pattern. PR #164 is stacked on #163 and has no `pull_request` run.
 - Home HQ #7 and #10 have no PR-triggered hosted runs because they are stacked on the preview integration branch; use the fixed Hq-ci manual targets.
 - No manual dispatch was performed. The connected GitHub action interface does not expose `workflow_dispatch`; user action is required to start the manual targets.
 - Latest Hq-ci workflow commit `a8c696455258d4e1a7b408f0d48f4d1176f7fe18`; README blob/commit pointer `108f2963fabcceb2e4ebddf6e4186607c3b31f40`; current register before this update `1c33ce3ef647a1cdc9f08b2dcceabe76860cb0a8`.
 - All draft PRs remain unmerged and no deployment/live schema change has been performed by these targets.
+
+
+- Home HQ PR #10 source follow-up: child-session lifecycle invalidation triggers, active parent/guardian membership gates and expanded synthetic tests were committed. Latest PR #10 head `f26d30422dc2c03b6edb5eed1e2f4efabb0f399d`; SQL blob `6342cdacda292a5a0bf47c9adda80b0dcff42ddb`; harness blob `df793c9bdd0f52a9b5d97a196f68aec37c407643`. The `home-hq-child-access` target remains manual and unrun.
