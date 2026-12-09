@@ -14,6 +14,7 @@ on:
           - dad-bod-ingest
           - home-hq
           - home-hq-earning
+          - home-hq-child-access
 
 permissions: {}
 
@@ -86,6 +87,11 @@ jobs:
               REPOSITORY="GrayMaxi/home-hq"
               PR_NUMBER="7"
               SUITE="home-hq-earning"
+              ;;
+            home-hq-child-access)
+              REPOSITORY="GrayMaxi/home-hq"
+              PR_NUMBER="10"
+              SUITE="home-hq-child-access"
               ;;
             *)
               echo "Unsupported target." >&2
@@ -182,7 +188,7 @@ jobs:
 
 
       - name: Prepare Home HQ PostgreSQL test client
-        if: steps.source.outputs.suite == 'home-hq-earning'
+        if: steps.source.outputs.suite == 'home-hq-earning' || steps.source.outputs.suite == 'home-hq-child-access'
         shell: bash
         run: |
           set -euo pipefail
@@ -208,6 +214,74 @@ jobs:
             echo "PASS: Home HQ isolated earning transaction integration suite."
           else
             echo "FAIL: Home HQ earning transaction integration suite. Detailed output was withheld to protect private source and data."
+            exit 1
+          fi
+
+
+      - name: Prepare Home HQ child access validation runtime
+        if: steps.source.outputs.suite == 'home-hq-child-access'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --yes postgresql-client
+          fi
+          curl -fsSL https://deno.land/install.sh | DENO_INSTALL="${RUNNER_TEMP}/deno" sh
+          echo "${RUNNER_TEMP}/deno/bin" >> "${GITHUB_PATH}"
+
+      - name: Type-check Home HQ child access Edge Functions
+        if: steps.source.outputs.suite == 'home-hq-child-access'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          if deno check supabase/functions/parent-manage-child-access/index.ts supabase/functions/child-unlock/index.ts supabase/functions/child-session-check/index.ts >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ child access Edge Function type checks."
+          else
+            echo "FAIL: Home HQ child access Edge Function type checks. Detailed output withheld."
+            exit 1
+          fi
+
+      - name: Test Home HQ child session and PIN helpers
+        if: steps.source.outputs.suite == 'home-hq-child-access'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          if deno test supabase/functions/_shared/child-session.test.ts >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ child session and PIN helper tests."
+          else
+            echo "FAIL: Home HQ child session and PIN helper tests. Detailed output withheld."
+            exit 1
+          fi
+
+      - name: Run Home HQ isolated child access PostgreSQL tests
+        if: steps.source.outputs.suite == 'home-hq-child-access'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          if bash scripts/ci/validate-child-access.sh >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ isolated child access PostgreSQL tests."
+          else
+            echo "FAIL: Home HQ child access PostgreSQL tests. Detailed output withheld."
             exit 1
           fi
 
