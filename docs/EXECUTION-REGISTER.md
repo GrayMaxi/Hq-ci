@@ -5,7 +5,7 @@
 
 ## Current status
 
-<badge>Operational — manual CI lane proven for both approved private repositories</badge>
+**Operational — manual CI lane proven for both approved private repositories.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
 
