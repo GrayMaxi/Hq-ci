@@ -16,6 +16,7 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
   - Home HQ PR #7 (isolated earning-transaction integration suite)
   - Home HQ PR #10 (child PIN/session Deno + PostgreSQL tests)
   - Home HQ PR #11 (no-fines and Theo participation Node regression tests)
+  - Home HQ PR #12 (Doop daily prerequisite and preview domain Node regression tests)
 - Fetches the pull-request head from the private repository using a narrowly scoped read-only secret.
 - Removes the credential from the job environment before any validation script executes.
 - Executes validation on a fresh GitHub-hosted runner.
@@ -34,7 +35,7 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `home-hq`, `home-hq-earning` or `home-hq-child-access` or `home-hq-no-fines`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `home-hq`, `home-hq-earning` or `home-hq-child-access` or `home-hq-no-fines` or `home-hq-doop-prereq`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -43,6 +44,8 @@ Latest verified runs:
 ## Validation scope
 
 - Home HQ PR #11: runs the existing Node test suite and syntax check against the no-fines correction branch. It verifies the six rules-engine tests and three Theo/no-fines regressions; it does not connect to Supabase or Render.
+
+- Home HQ PR #12: runs the existing Node test suite and syntax check against the Doop daily prerequisite gate branch. It validates same-day completion of both `clear-food` and `piano` before other Doop tasks unlock, while preserving carry-over blocking and leaving Maxi/Theo unaffected. It does not connect to Supabase or Render; transactional backend enforcement remains a separate release requirement.
 
 - Dad Bod HQ: runs the existing `scripts/ci/validate.sh` shared full suite, including Node checks, Deno checks/tests, and PostgreSQL 17 migration replay.
 - Home HQ PR #9: runs the existing `scripts/ci/validate-scaffold.sh` only. This is the reviewed public deployment scaffold/privacy boundary, **not** a functional or security validation of the private family application.
