@@ -89,7 +89,7 @@ jobs:
             dad-bod-publish)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="161"
-              SUITE="dad-bod"
+              SUITE="dad-bod-publish"
               ;;
             home-hq)
               REPOSITORY="GrayMaxi/home-hq"
@@ -183,6 +183,27 @@ jobs:
             echo "PASS: Dad Bod HQ full validation suite."
           else
             echo "FAIL: Dad Bod HQ full validation suite. Detailed output was withheld to protect private source and data."
+            exit 1
+          fi
+
+      - name: Run Dad Bod static publish and privacy regression tests
+        if: steps.source.outputs.suite == 'dad-bod-publish'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          bash -n scripts/build-static-site.sh
+          node --check scripts/test-static-publish-whitelist.mjs
+          node --check scripts/test-pwa-offline.mjs
+          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod static publish/privacy and PWA regression suite."
+          else
+            echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
             exit 1
           fi
 
