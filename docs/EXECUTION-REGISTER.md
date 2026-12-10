@@ -250,3 +250,11 @@ The previous consolidated table said nine targets and omitted `home-hq-no-fines`
 - Native GitHub Actions jobs that fail with `steps=null` did not execute tests; classify them as runner-startup failures, not code failures or passes.
 - All eight other targets remain manual-only. The connected GitHub tool surface does not expose workflow dispatch; an owner must use Actions → Private HQ PR validation → Run workflow and choose the fixed target. The workflow remains manual-only and no arbitrary ref is accepted.
 - Hq-ci never deploys, writes to private source repositories, connects to Supabase/Render, or publishes private source/logs/artifacts.
+
+
+### Post-table PR head advances — 10 December 2026 (01:52 AWST)
+
+- Dad Bod PR #162 advanced to `ca435a23cd18e4a61a6c8732558af57533b16840` after the new post-build validation entries were added. Native Validate run `48451799083`, job `148829617546`, failed before steps (`steps=null`); the Hq-ci `dad-bod-docs` target remains manual-only and unrun.
+- Dad Bod PR #165 advanced to `691bd3c9482c63d784cc02ce9163733f422c2d3f` after the timestamp/UTF-8 error-path correction. Native Validate run `48451673326`, job `148829184309`, failed before steps (`steps=null`); the Hq-ci `dad-bod-ingest` target remains manual-only and unrun.
+- Home HQ PR #9 advanced to `7d87434549fc0bc392a779e749423d4b08a9994c` after documentation-only handover additions. The Hq-ci scaffold pass `48279435850` was run on the preceding scaffold-code head; the subsequent change was docs-only. The fixed `home-hq` target will fetch the live PR head whenever manually dispatched.
+- The fixed workflow resolves the current head by PR number at dispatch time; the table is a dated snapshot, not a pinned SHA or automatic status. No new manual target was dispatched in this continuation.
