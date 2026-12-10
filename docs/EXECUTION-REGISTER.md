@@ -224,3 +224,12 @@ The helper workflow currently has nine fixed manual targets:
 
 
 - Home HQ PR #10 source follow-up: child-session lifecycle invalidation triggers, active parent/guardian membership gates and expanded synthetic tests were committed. Latest PR #10 head `f26d30422dc2c03b6edb5eed1e2f4efabb0f399d`; SQL blob `6342cdacda292a5a0bf47c9adda80b0dcff42ddb`; harness blob `df793c9bdd0f52a9b5d97a196f68aec37c407643`. The `home-hq-child-access` target remains manual and unrun.
+
+
+## 10 December 2026 — Home HQ Doop prerequisite target
+
+- Added the fixed `home-hq-doop-prereq` target for Home HQ PR #12, stacked on the approved no-fines / Theo branch. It fetches only PR #12's head from the private repository using the existing read-only token, then runs `npm test` and `npm run check` on the isolated hosted runner.
+- The target is fixed to PR #12; no arbitrary repository/ref/command input was added. The workflow remains manual-only, with no new trigger, no deploy, no write access to private repositories, no Supabase/Render access and no logs/artifacts retained.
+- Updated the README target inventory and validation scope. Fixed target count is now eleven (six Dad Bod, five Home HQ).
+- Current Hq-ci branch commits: workflow `95392d8f7e8ee2f4541a0232f6ac9fcb628f0f2e`; README `bd56d34ec48f2b137b589f2b825dcd64ce1d3454`.
+- This target is prepared but not dispatched. PR #12's two relevant Node test files passed 10/10 in an isolated local copy, but hosted validation remains pending. It does not validate the future Supabase transactional prerequisite gate.
