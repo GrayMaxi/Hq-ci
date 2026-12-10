@@ -186,11 +186,20 @@ jobs:
             exit 1
           fi
 
+      - name: Prepare Dad Bod PostgreSQL test client
+        if: steps.source.outputs.suite == 'dad-bod-publish'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
       - name: Run Dad Bod static publish and privacy regression tests
         if: steps.source.outputs.suite == 'dad-bod-publish'
         shell: bash
         env:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: |
           set -euo pipefail
           set +x
@@ -200,8 +209,9 @@ jobs:
           bash -n scripts/build-static-site.sh
           node --check scripts/test-static-publish-whitelist.mjs
           node --check scripts/test-pwa-offline.mjs
-          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod static publish/privacy and PWA regression suite."
+          bash -n scripts/ci/validate-hevy-routine-snapshot.sh
+          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-hevy-routine-snapshot.sh >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod static publish/privacy, PWA and routine-snapshot SQL regression suite."
           else
             echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
             exit 1
