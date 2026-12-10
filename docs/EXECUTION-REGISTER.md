@@ -232,4 +232,4 @@ The helper workflow currently has nine fixed manual targets:
 - The target is fixed to PR #12; no arbitrary repository/ref/command input was added. The workflow remains manual-only, with no new trigger, no deploy, no write access to private repositories, no Supabase/Render access and no logs/artifacts retained.
 - Updated the README target inventory and validation scope. Fixed target count is now eleven (six Dad Bod, five Home HQ).
 - Current Hq-ci branch commits: workflow `95392d8f7e8ee2f4541a0232f6ac9fcb628f0f2e`; README `bd56d34ec48f2b137b589f2b825dcd64ce1d3454`.
-- This target is prepared but not dispatched. PR #12's two relevant Node test files passed 10/10 in an isolated local copy, but hosted validation remains pending. It does not validate the future Supabase transactional prerequisite gate.
+- This target is prepared but not dispatched. PR #12's two relevant Node test files passed 11/11 across the two relevant Node test files in an isolated local copy, but hosted validation remains pending. It does not validate the future Supabase transactional prerequisite gate.
