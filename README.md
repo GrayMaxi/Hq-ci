@@ -74,3 +74,6 @@ The fixed `home-hq-child-access` target fetches Home HQ PR #10 and runs Deno typ
 
 
 The fixed home-hq-no-fines target fetches Home HQ PR #11 and runs npm test plus npm run check. It validates removal of fine workflow code and retention of Theo's non-financial participation track. It uses no live Supabase credentials or family data. The target is prepared but has not been manually dispatched; no hosted test pass is claimed.
+
+
+The fixed dad-bod-publish target is intentionally separate from the full Dad Bod validation suite: it fetches only Dad Bod PR #161 and runs the static publish whitelist/privacy fixture plus the PWA/offline regression. It does not require PostgreSQL and does not deploy. This avoids invoking scripts/ci/validate.sh on a branch that does not carry that full-suite harness.
