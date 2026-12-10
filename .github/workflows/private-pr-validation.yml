@@ -207,11 +207,13 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
           bash -n scripts/build-static-site.sh
+          node --check data/owner-hevy-adapter.js
+          node --check scripts/test-owner-hevy-adapter.mjs
           node --check scripts/test-static-publish-whitelist.mjs
           node --check scripts/test-pwa-offline.mjs
           bash -n scripts/ci/validate-hevy-routine-snapshot.sh
-          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-hevy-routine-snapshot.sh >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod static publish/privacy, PWA and routine-snapshot SQL regression suite."
+          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-hevy-routine-snapshot.sh >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA and routine-snapshot SQL regression suite."
           else
             echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
             exit 1
