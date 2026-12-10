@@ -224,3 +224,29 @@ The helper workflow currently has nine fixed manual targets:
 
 
 - Home HQ PR #10 source follow-up: child-session lifecycle invalidation triggers, active parent/guardian membership gates and expanded synthetic tests were committed. Latest PR #10 head `f26d30422dc2c03b6edb5eed1e2f4efabb0f399d`; SQL blob `6342cdacda292a5a0bf47c9adda80b0dcff42ddb`; harness blob `df793c9bdd0f52a9b5d97a196f68aec37c407643`. The `home-hq-child-access` target remains manual and unrun.
+
+
+## 10 December 2026 — fixed-target inventory correction and current heads
+
+The previous consolidated table said nine targets and omitted `home-hq-no-fines`. The workflow and README contain **ten** fixed manual targets: six Dad Bod targets and four Home HQ targets. This is a documentation correction only; no workflow dispatch or configuration changed.
+
+| Target | Fixed PR | Current PR head at this checkpoint | Latest status |
+|---|---:|---|---|
+| `dad-bod-hq` | Dad Bod #166 | `4780b25b818ede2c6e8b24e011bb64bfb88543d3` | **PASS** — run `48278937457`, full Dad Bod validation suite and PostgreSQL 17 replay |
+| `dad-bod-docs` | Dad Bod #162 | `7492197dd65f5341c73336f01f0ea8b18b48eef4` | PENDING — native run `48447742087` failed before steps; manual target not dispatched |
+| `dad-bod-security` | Dad Bod #164 | `9e6d3abcdd0c3d06555775e5a09004db05d33c74` | PENDING — stacked on #163; manual target not dispatched |
+| `dad-bod-ingest` | Dad Bod #165 | `2c35c1eb309b076386272a99ae47e6c03f6a6aeb` | PENDING — native run `48446878476` failed before steps; manual target not dispatched |
+| `dad-bod-journey` | Dad Bod #160 | `72c09cda6e35ea0d8b35a7a505f0ea4bcbff0dd0` | PENDING — native run `48447344527` failed before steps; manual target not dispatched |
+| `dad-bod-publish` | Dad Bod #161 | `d52d2e9c8447e6646d0e984a44b70371ce7232b5` | PENDING — native run `48449665390` failed before steps; manual target not dispatched |
+| `home-hq` | Home HQ #9 | `4bb8b2a61db6644befe55751e2db6f4ff187f779` | **PASS** — run `48279435850`, scaffold/privacy checks only |
+| `home-hq-earning` | Home HQ #7 | `da5027c1dd8e3b4f20dad2d4c7cbb7be19ad8131` | PENDING — manual target not dispatched |
+| `home-hq-child-access` | Home HQ #10 | `be7479e021034acfdf446cd03146aa73c1708bdf` | PENDING — manual target not dispatched |
+| `home-hq-no-fines` | Home HQ #11 | `68daaac9a1a2f68ac1e81a09819c75aafe17081b` | PENDING — manual target not dispatched |
+
+### Run interpretation
+
+- Run `48278937457` is a successful manual Hq-ci run for the fixed Dad Bod PR #166 target. Its job steps show the full shared validation script completed successfully, including PostgreSQL 17 migration replay. It does not validate PR #160, #161, #162, #164 or #165.
+- Run `48279435850` is a successful manual Hq-ci run for Home HQ PR #9's public scaffold only. It does not validate the private household application or PRs #7/#10/#11.
+- Native GitHub Actions jobs that fail with `steps=null` did not execute tests; classify them as runner-startup failures, not code failures or passes.
+- All eight other targets remain manual-only. The connected GitHub tool surface does not expose workflow dispatch; an owner must use Actions → Private HQ PR validation → Run workflow and choose the fixed target. The workflow remains manual-only and no arbitrary ref is accepted.
+- Hq-ci never deploys, writes to private source repositories, connects to Supabase/Render, or publishes private source/logs/artifacts.
