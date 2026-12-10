@@ -77,3 +77,8 @@ The fixed home-hq-no-fines target fetches Home HQ PR #11 and runs npm test plus 
 
 
 The fixed dad-bod-publish target is intentionally separate from the full Dad Bod validation suite: it fetches only Dad Bod PR #161 and runs the static publish whitelist/privacy fixture, owner-scoped Hevy adapter transform/pagination/isolation tests, approved-programme loader/validation tests, PWA/offline regression and an isolated PostgreSQL test of the owner-scoped Hevy routine-snapshot table/RPC. It does not access live Supabase or Render and does not deploy. This avoids invoking scripts/ci/validate.sh on a branch that does not carry that full-suite harness.
+
+
+### Target inventory clarification — 10 December 2026
+
+There are ten fixed manual targets in the workflow: Dad Bod PRs #166/#162/#164/#165/#160/#161 and Home HQ PRs #9/#7/#10/#11. Only Dad Bod #166 (full suite + PostgreSQL 17 replay) and Home HQ #9 (public scaffold checks only) have successful runs so far. The other eight targets remain manual-only and unrun; see `docs/EXECUTION-REGISTER.md` for the current PR-head snapshot and exact scope. Native Actions jobs failing before steps are not code-test failures.
