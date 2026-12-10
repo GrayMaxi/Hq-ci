@@ -15,6 +15,7 @@ This repository contains **automation only**. The Dad Bod HQ and Home HQ source 
   - Home HQ PR #9 (scaffold checks only)
   - Home HQ PR #7 (isolated earning-transaction integration suite)
   - Home HQ PR #10 (child PIN/session Deno + PostgreSQL tests)
+  - Home HQ PR #11 (no-fines and Theo participation Node regression tests)
 - Fetches the pull-request head from the private repository using a narrowly scoped read-only secret.
 - Removes the credential from the job environment before any validation script executes.
 - Executes validation on a fresh GitHub-hosted runner.
@@ -33,13 +34,15 @@ Public runner use is not an unlimited guarantee: GitHub still applies concurrenc
 
 The owner has configured the fine-grained read-only token as the repository Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two repositories above with Contents: Read-only. Do not recreate, broaden, or paste the token into chat.
 
-To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `home-hq`, `home-hq-earning` or `home-hq-child-access`. The workflow remains manual-only.
+To run a validation again, open **Actions → Private HQ PR validation → Run workflow** and select `dad-bod-hq`, `dad-bod-docs`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `home-hq`, `home-hq-earning` or `home-hq-child-access` or `home-hq-no-fines`. The workflow remains manual-only.
 
 Latest verified runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
 - [Home HQ PR #9 — scaffold validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48279435850).
 
 ## Validation scope
+
+- Home HQ PR #11: runs the existing Node test suite and syntax check against the no-fines correction branch. It verifies the six rules-engine tests and three Theo/no-fines regressions; it does not connect to Supabase or Render.
 
 - Dad Bod HQ: runs the existing `scripts/ci/validate.sh` shared full suite, including Node checks, Deno checks/tests, and PostgreSQL 17 migration replay.
 - Home HQ PR #9: runs the existing `scripts/ci/validate-scaffold.sh` only. This is the reviewed public deployment scaffold/privacy boundary, **not** a functional or security validation of the private family application.
@@ -68,3 +71,6 @@ The fixed `home-hq-earning` target fetches Home HQ PR #7 and runs `scripts/ci/va
 
 
 The fixed `home-hq-child-access` target fetches Home HQ PR #10 and runs Deno type checks and lint for all child access Edge Functions (including logout), child session/PIN/API-key helper tests, `bash -n` on the integration script, and `scripts/ci/validate-child-access.sh` against the disposable PostgreSQL 17 service. It receives no production Supabase URL, API key, signing secret, PIN or household data. The target is prepared but has not been manually dispatched; it does not constitute a test pass.
+
+
+The fixed home-hq-no-fines target fetches Home HQ PR #11 and runs npm test plus npm run check. It validates removal of fine workflow code and retention of Theo's non-financial participation track. It uses no live Supabase credentials or family data. The target is prepared but has not been manually dispatched; no hosted test pass is claimed.

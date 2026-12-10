@@ -17,6 +17,7 @@ on:
           - home-hq
           - home-hq-earning
           - home-hq-child-access
+          - home-hq-no-fines
 
 permissions: {}
 
@@ -104,6 +105,11 @@ jobs:
               REPOSITORY="GrayMaxi/home-hq"
               PR_NUMBER="10"
               SUITE="home-hq-child-access"
+              ;;
+            home-hq-no-fines)
+              REPOSITORY="GrayMaxi/home-hq"
+              PR_NUMBER="11"
+              SUITE="home-hq-no-fines"
               ;;
             *)
               echo "Unsupported target." >&2
@@ -312,6 +318,24 @@ jobs:
             echo "PASS: Home HQ isolated child access PostgreSQL tests."
           else
             echo "FAIL: Home HQ child access PostgreSQL tests. Detailed output withheld."
+            exit 1
+          fi
+
+      - name: Run Home HQ no-fines and Theo participation regression tests
+        if: steps.source.outputs.suite == 'home-hq-no-fines'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          if node --version >/dev/null 2>&1 && npm test >"${LOG_FILE}" 2>&1 && npm run check >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ no-fines and Theo participation regression suite."
+          else
+            echo "FAIL: Home HQ no-fines and Theo participation suite. Detailed output withheld."
             exit 1
           fi
 
