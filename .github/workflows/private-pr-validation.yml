@@ -353,7 +353,13 @@ jobs:
           fi
 
 
-      - name: Prepare Home HQ cloud foundation Deno runtime
+      - name: Prepare Home HQ cloud foundation Node and Deno runtimes
+        if: steps.source.outputs.suite == 'home-hq-cloud-foundation'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Deno 2 for Home HQ cloud foundation
         if: steps.source.outputs.suite == 'home-hq-cloud-foundation'
         shell: bash
         run: |
@@ -373,6 +379,7 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
+          node --test scripts/ci/home-hq-store.test.cjs >>"${LOG_FILE}" 2>&1
           bash -n scripts/ci/validate-edge-functions.sh
           bash -n scripts/ci/validate-earning-transaction.sh
           if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1; then
