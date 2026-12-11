@@ -384,7 +384,7 @@ jobs:
           node --check public/js/home-hq-parent-api.js
           node --check public/js/home-hq-child-api.js
           node --check scripts/build-home-hq-config.mjs
-          node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-parent-api.test.cjs scripts/ci/home-hq-child-api.test.cjs scripts/ci/home-hq-cloud-config.test.cjs >>"${LOG_FILE}" 2>&1
+          node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-parent-api.test.cjs scripts/ci/home-hq-child-api.test.cjs scripts/ci/home-hq-cloud-config.test.cjs scripts/ci/home-hq-cloud-portal.test.cjs >>"${LOG_FILE}" 2>&1
           bash -n scripts/ci/validate-edge-functions.sh
           bash -n scripts/ci/validate-earning-transaction.sh
           bash -n scripts/ci/validate-parent-record-command.sh
