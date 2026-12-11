@@ -19,6 +19,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-ingest` | Dad Bod HQ #171 | Full Dad Bod suite plus Deno ingest validation tests |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #177 | Static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator and private programme-preservation PostgreSQL tests |
+| `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
 | `home-hq-cloud-foundation` | Home HQ #31 | All Edge Function type checks/unit tests plus isolated PostgreSQL earning-transaction integration tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
@@ -40,7 +41,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
