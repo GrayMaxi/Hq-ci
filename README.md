@@ -20,7 +20,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #177 | Static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator and private programme-preservation PostgreSQL tests |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
-| `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store/local-adapter tests, all Edge Function type checks/unit tests, and isolated PostgreSQL earning-transaction plus parent write-lockdown ACL tests |
+| `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API and memory-only child API tests; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
 | `home-hq` | Home HQ #9 | Public scaffold/privacy checks only |
@@ -61,7 +61,7 @@ The privacy target is deliberately separate from the full Dad Bod suite because 
 
 ### Home HQ cloud foundation target
 
-The Home HQ target runs `scripts/ci/validate-edge-functions.sh` for all Edge Function entry points and shared unit tests, plus `scripts/ci/validate-earning-transaction.sh` against the disposable PostgreSQL 17 service. It receives no production Supabase URL, API key, PIN, signing secret or family data. The separate transactional replay of the full Stage 1 migrations against live PostgreSQL is documented in Home HQ's execution register; this workflow does not apply migrations to live Supabase.
+The Home HQ target runs Node 22 regression tests for the async store/local adapter, parent API and memory-only child API; `scripts/ci/validate-edge-functions.sh` type-checks all Edge Function entry points and runs all shared Deno unit tests. It then creates three isolated disposable PostgreSQL 17 databases for the earning transaction, parent record/ACL and child-account credential/session harnesses. PostgreSQL roles are cluster-global and are created idempotently; each suite's auth/public/private schemas and fixtures remain database-isolated. The target receives no production Supabase URL, API key, PIN, signing secret or family data. It does not apply migrations to live Supabase.
 
 ### Historical targets
 
