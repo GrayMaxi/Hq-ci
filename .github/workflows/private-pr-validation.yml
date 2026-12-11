@@ -383,8 +383,9 @@ jobs:
           bash -n scripts/ci/validate-edge-functions.sh
           bash -n scripts/ci/validate-earning-transaction.sh
           bash -n scripts/ci/validate-parent-record-command.sh
-          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Home HQ Edge Function type-check/unit tests, PostgreSQL earning transactions, and parent record command integration suite."
+          bash -n scripts/ci/validate-child-account.sh
+          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ Edge Function type-check/unit tests, PostgreSQL earning transactions, parent record commands, and child account session integration suite."
           else
             echo "FAIL: Home HQ cloud foundation validation. Detailed output withheld."
             exit 1
