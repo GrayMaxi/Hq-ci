@@ -19,6 +19,7 @@ on:
           - home-hq-child-access
           - home-hq-no-fines
           - home-hq-doop-prereq
+          - home-hq-cloud-foundation
 
 permissions: {}
 
@@ -74,22 +75,22 @@ jobs:
               ;;
             dad-bod-security)
               REPOSITORY="GrayMaxi/dad-bod-hq"
-              PR_NUMBER="164"
+              PR_NUMBER="170"
               SUITE="dad-bod"
               ;;
             dad-bod-ingest)
               REPOSITORY="GrayMaxi/dad-bod-hq"
-              PR_NUMBER="165"
+              PR_NUMBER="171"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
               REPOSITORY="GrayMaxi/dad-bod-hq"
-              PR_NUMBER="160"
+              PR_NUMBER="174"
               SUITE="dad-bod"
               ;;
             dad-bod-publish)
               REPOSITORY="GrayMaxi/dad-bod-hq"
-              PR_NUMBER="161"
+              PR_NUMBER="177"
               SUITE="dad-bod-publish"
               ;;
             home-hq)
@@ -116,6 +117,11 @@ jobs:
               REPOSITORY="GrayMaxi/home-hq"
               PR_NUMBER="12"
               SUITE="home-hq-doop-prereq"
+              ;;
+            home-hq-cloud-foundation)
+              REPOSITORY="GrayMaxi/home-hq"
+              PR_NUMBER="31"
+              SUITE="home-hq-cloud-foundation"
               ;;
             *)
               echo "Unsupported target." >&2
@@ -184,13 +190,18 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
-          bash -n scripts/ci/validate.sh
-          if bash scripts/ci/validate.sh >"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod HQ full validation suite."
-          else
-            echo "FAIL: Dad Bod HQ full validation suite. Detailed output was withheld to protect private source and data."
-            exit 1
-          fi
+          for script in scripts/validate-*.mjs scripts/test-*.mjs; do
+            [[ -f "${script}" ]] || continue
+            node --check "${script}"
+            node "${script}" >>"${LOG_FILE}" 2>&1
+          done
+          bash -n scripts/test-migrations-postgres.sh
+          bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1
+          mapfile -t ENTRYPOINTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -type f | sort)
+          if [[ ${#ENTRYPOINTS[@]} -gt 0 ]]; then deno check "${ENTRYPOINTS[@]}" >>"${LOG_FILE}" 2>&1; fi
+          mapfile -t TESTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name '*.test.ts' -type f | sort)
+          if [[ ${#TESTS[@]} -gt 0 ]]; then deno test "${TESTS[@]}" >>"${LOG_FILE}" 2>&1; fi
+          echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests and Deno Edge Function checks."
 
       - name: Prepare Dad Bod PostgreSQL test client
         if: steps.source.outputs.suite == 'dad-bod-publish'
@@ -213,13 +224,14 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
           bash -n scripts/build-static-site.sh
+          bash -n scripts/test-migrations-postgres.sh
           node --check data/owner-hevy-adapter.js
           node --check scripts/test-owner-hevy-adapter.mjs
           node --check scripts/test-static-publish-whitelist.mjs
           node --check scripts/test-pwa-offline.mjs
-          bash -n scripts/ci/validate-hevy-routine-snapshot.sh
-          if node scripts/test-static-publish-whitelist.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-hevy-routine-snapshot.sh >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA and routine-snapshot SQL regression suite."
+          node --check scripts/validate-migrations.mjs
+          if node scripts/validate-migrations.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-static-publish-whitelist.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA and private programme migration regression suite."
           else
             echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
             exit 1
@@ -247,7 +259,7 @@ jobs:
 
 
       - name: Prepare Home HQ PostgreSQL test client
-        if: steps.source.outputs.suite == 'home-hq-earning' || steps.source.outputs.suite == 'home-hq-child-access'
+        if: steps.source.outputs.suite == 'home-hq-earning' || steps.source.outputs.suite == 'home-hq-child-access' || steps.source.outputs.suite == 'home-hq-cloud-foundation'
         shell: bash
         run: |
           set -euo pipefail
@@ -277,6 +289,35 @@ jobs:
             exit 1
           fi
 
+
+      - name: Prepare Home HQ cloud foundation Deno runtime
+        if: steps.source.outputs.suite == 'home-hq-cloud-foundation'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://deno.land/install.sh | DENO_INSTALL="${RUNNER_TEMP}/deno" sh
+          echo "${RUNNER_TEMP}/deno/bin" >> "${GITHUB_PATH}"
+
+      - name: Run Home HQ full cloud foundation validation
+        if: steps.source.outputs.suite == 'home-hq-cloud-foundation'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          bash -n scripts/ci/validate-edge-functions.sh
+          bash -n scripts/ci/validate-earning-transaction.sh
+          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Home HQ Edge Function type-check/unit tests and PostgreSQL earning transaction integration suite."
+          else
+            echo "FAIL: Home HQ cloud foundation validation. Detailed output withheld."
+            exit 1
+          fi
 
       - name: Prepare Home HQ child access validation runtime
         if: steps.source.outputs.suite == 'home-hq-child-access'
