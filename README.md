@@ -20,7 +20,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #177 | Static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator and private programme-preservation PostgreSQL tests |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
-| `home-hq-cloud-foundation` | Home HQ #31 | All Edge Function type checks/unit tests plus isolated PostgreSQL earning-transaction integration tests |
+| `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store/local-adapter tests, all Edge Function type checks/unit tests, and isolated PostgreSQL earning-transaction integration tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
 | `home-hq` | Home HQ #9 | Public scaffold/privacy checks only |
