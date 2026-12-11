@@ -379,7 +379,7 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          node --test scripts/ci/home-hq-store.test.cjs >>"${LOG_FILE}" 2>&1
+          node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-parent-api.test.cjs >>"${LOG_FILE}" 2>&1
           bash -n scripts/ci/validate-edge-functions.sh
           bash -n scripts/ci/validate-earning-transaction.sh
           bash -n scripts/ci/validate-parent-record-command.sh
