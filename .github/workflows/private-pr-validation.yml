@@ -384,7 +384,16 @@ jobs:
           bash -n scripts/ci/validate-earning-transaction.sh
           bash -n scripts/ci/validate-parent-record-command.sh
           bash -n scripts/ci/validate-child-account.sh
-          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1; then
+          # Each SQL harness builds public/auth schemas and fixture tables. Use
+          # separate disposable databases; PostgreSQL roles are cluster-global
+          # and each script creates them idempotently.
+          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_earning
+          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_parent_records
+          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_child_accounts
+          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && \
+             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && \
+             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && \
+             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ Edge Function type-check/unit tests, PostgreSQL earning transactions, parent record commands, and child account session integration suite."
           else
             echo "FAIL: Home HQ cloud foundation validation. Detailed output withheld."
