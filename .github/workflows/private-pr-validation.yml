@@ -226,8 +226,11 @@ jobs:
       - name: Install Playwright Chromium for Dad Bod anatomy
         if: steps.source.outputs.suite == 'dad-bod-anatomy'
         shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
         run: |
           set -euo pipefail
+          cd "${WORK_DIR}"
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
