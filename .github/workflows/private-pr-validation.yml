@@ -14,6 +14,7 @@ on:
           - dad-bod-ingest
           - dad-bod-journey
           - dad-bod-publish
+          - dad-bod-anatomy
           - home-hq
           - home-hq-earning
           - home-hq-child-access
@@ -92,6 +93,11 @@ jobs:
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="177"
               SUITE="dad-bod-publish"
+              ;;
+            dad-bod-anatomy)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="155"
+              SUITE="dad-bod-anatomy"
               ;;
             home-hq)
               REPOSITORY="GrayMaxi/home-hq"
@@ -210,6 +216,60 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+
+      - name: Prepare Dad Bod anatomy browser runtime
+        if: steps.source.outputs.suite == 'dad-bod-anatomy'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright Chromium for Dad Bod anatomy
+        if: steps.source.outputs.suite == 'dad-bod-anatomy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run Dad Bod anatomy provenance and browser regression suite
+        if: steps.source.outputs.suite == 'dad-bod-anatomy'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-anatomy-validation.log"
+          SERVER_LOG="${RUNNER_TEMP}/private-hq-anatomy-server.log"
+          SERVER_PID=""
+          cleanup() {
+            if [[ -n "${SERVER_PID}" ]]; then kill "${SERVER_PID}" 2>/dev/null || true; fi
+            rm -f "${LOG_FILE}" "${SERVER_LOG}"
+          }
+          trap cleanup EXIT
+          cd "${WORK_DIR}"
+          for script in \
+            scripts/validate-atlas-schematic-coverage.mjs \
+            scripts/validate-atlas-source-crosswalk.mjs \
+            scripts/validate-atlas-target-display-groups.mjs \
+            scripts/validate-atlas-projection-diagnostics.mjs \
+            scripts/validate-movement-muscle-map.mjs \
+            scripts/validate-cp3-bone-reference-manifest.mjs \
+            scripts/validate-cp3-layered-scene-provenance.mjs \
+            scripts/validate-cp3-review-template.mjs; do
+            node --check "${script}"
+            node "${script}" >>"${LOG_FILE}" 2>&1
+          done
+          node scripts/serve-static.mjs >"${SERVER_LOG}" 2>&1 &
+          SERVER_PID=$!
+          for i in {1..30}; do
+            if curl --fail http://127.0.0.1:4173/ >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl --fail http://127.0.0.1:4173/ >/dev/null
+          node scripts/test-browser-smoke.mjs >>"${LOG_FILE}" 2>&1
+          node scripts/test-browser-atlas.mjs >>"${LOG_FILE}" 2>&1
+          echo "PASS: Dad Bod anatomy source crosswalk, projection diagnostics, CP3 provenance and Chromium atlas/browser regression suite."
 
       - name: Run Dad Bod static publish and privacy regression tests
         if: steps.source.outputs.suite == 'dad-bod-publish'
