@@ -293,8 +293,8 @@ jobs:
           node --check scripts/test-static-publish-whitelist.mjs
           node --check scripts/test-pwa-offline.mjs
           node --check scripts/validate-migrations.mjs
-          if node scripts/validate-migrations.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-static-publish-whitelist.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA and private programme migration regression suite."
+          if node scripts/validate-migrations.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-static-publish-whitelist.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1 && bash scripts/build-static-site.sh >>"${LOG_FILE}" 2>&1 && node --check scripts/test-static-publish-artifact.mjs && node scripts/test-static-publish-artifact.mjs >>"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA, PostgreSQL migration, generated dist allowlist and artifact privacy regression suite."
           else
             echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
             exit 1
