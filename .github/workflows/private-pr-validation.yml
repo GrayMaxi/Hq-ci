@@ -286,13 +286,6 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          bash -n scripts/build-static-site.sh
-          bash -n scripts/test-migrations-postgres.sh
-          node --check data/owner-hevy-adapter.js
-          node --check scripts/test-owner-hevy-adapter.mjs
-          node --check scripts/test-static-publish-whitelist.mjs
-          node --check scripts/test-pwa-offline.mjs
-          node --check scripts/validate-migrations.mjs
           run_check() {
             label="$1"
             shift
@@ -305,6 +298,13 @@ jobs:
             fi
           }
 
+          run_check "static build script syntax" bash -n scripts/build-static-site.sh
+          run_check "PostgreSQL test script syntax" bash -n scripts/test-migrations-postgres.sh
+          run_check "owner adapter syntax" node --check data/owner-hevy-adapter.js
+          run_check "owner adapter test syntax" node --check scripts/test-owner-hevy-adapter.mjs
+          run_check "static whitelist test syntax" node --check scripts/test-static-publish-whitelist.mjs
+          run_check "PWA/offline test syntax" node --check scripts/test-pwa-offline.mjs
+          run_check "migration validator syntax" node --check scripts/validate-migrations.mjs
           run_check "migration structure validator" node scripts/validate-migrations.mjs
           run_check "static publish whitelist regression" node scripts/test-static-publish-whitelist.mjs
           run_check "owner-scoped Hevy adapter regression" node scripts/test-owner-hevy-adapter.mjs
