@@ -286,19 +286,35 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          bash -n scripts/build-static-site.sh
-          bash -n scripts/test-migrations-postgres.sh
-          node --check data/owner-hevy-adapter.js
-          node --check scripts/test-owner-hevy-adapter.mjs
-          node --check scripts/test-static-publish-whitelist.mjs
-          node --check scripts/test-pwa-offline.mjs
-          node --check scripts/validate-migrations.mjs
-          if node scripts/validate-migrations.mjs >"${LOG_FILE}" 2>&1 && node scripts/test-static-publish-whitelist.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-owner-hevy-adapter.mjs >>"${LOG_FILE}" 2>&1 && node scripts/test-pwa-offline.mjs >>"${LOG_FILE}" 2>&1 && bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1 && bash scripts/build-static-site.sh >>"${LOG_FILE}" 2>&1 && node --check scripts/test-static-publish-artifact.mjs && node scripts/test-static-publish-artifact.mjs >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Dad Bod owner-scoped Hevy adapter, static publish/privacy, PWA, PostgreSQL migration, generated dist allowlist and artifact privacy regression suite."
-          else
-            echo "FAIL: Dad Bod static publish/privacy suite. Detailed output withheld."
-            exit 1
-          fi
+          run_check() {
+            label="$1"
+            shift
+            if "$@" >>"${LOG_FILE}" 2>&1; then
+              echo "PASS: ${label}"
+            else
+              status=$?
+              echo "::error title=Dad Bod validation failed::${label} failed (exit ${status}); detailed output withheld."
+              exit "${status}"
+            fi
+          }
+
+          run_check "static build script syntax" bash -n scripts/build-static-site.sh
+          run_check "PostgreSQL test script syntax" bash -n scripts/test-migrations-postgres.sh
+          run_check "owner adapter syntax" node --check data/owner-hevy-adapter.js
+          run_check "owner adapter test syntax" node --check scripts/test-owner-hevy-adapter.mjs
+          run_check "static whitelist test syntax" node --check scripts/test-static-publish-whitelist.mjs
+          run_check "PWA/offline test syntax" node --check scripts/test-pwa-offline.mjs
+          run_check "migration validator syntax" node --check scripts/validate-migrations.mjs
+          run_check "migration structure validator" node scripts/validate-migrations.mjs
+          run_check "static publish whitelist regression" node scripts/test-static-publish-whitelist.mjs
+          run_check "owner-scoped Hevy adapter regression" node scripts/test-owner-hevy-adapter.mjs
+          run_check "PWA/offline regression" node scripts/test-pwa-offline.mjs
+          run_check "disposable PostgreSQL 17 migration suite" bash scripts/test-migrations-postgres.sh
+          run_check "static site allowlist build" bash scripts/build-static-site.sh
+          run_check "generated artifact test syntax" node --check scripts/test-static-publish-artifact.mjs
+          run_check "generated artifact privacy regression" node scripts/test-static-publish-artifact.mjs
+
+          echo "PASS: All Dad Bod static publish/privacy regression checks."
 
       - name: Run the existing Home HQ scaffold validation
         if: steps.source.outputs.suite == 'home-hq'
