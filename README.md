@@ -18,7 +18,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-security` | Dad Bod HQ #170 | Full Node/static validators, PostgreSQL 17 migration/ownership/ACL tests, Deno checks and Edge tests |
 | `dad-bod-ingest` | Dad Bod HQ #171 | Full Dad Bod suite plus Deno ingest validation tests |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
-| `dad-bod-publish` | Dad Bod HQ #177 | Static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, private programme-preservation PostgreSQL tests, exact generated dist allowlist and artifact privacy scan |
+| `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
 | `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API, child API and cloud-config tests; preview/cloud UI and build-config syntax checks; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account task/session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
