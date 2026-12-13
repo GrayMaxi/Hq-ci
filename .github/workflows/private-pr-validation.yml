@@ -91,7 +91,7 @@ jobs:
               ;;
             dad-bod-publish)
               REPOSITORY="GrayMaxi/dad-bod-hq"
-              PR_NUMBER="177"
+              PR_NUMBER="181"
               SUITE="dad-bod-publish"
               ;;
             dad-bod-anatomy)
