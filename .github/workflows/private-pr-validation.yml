@@ -217,6 +217,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
+      - name: Prepare Dad Bod publish browser runtime
+        if: steps.source.outputs.suite == 'dad-bod-publish'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright Chromium for Dad Bod publish
+        if: steps.source.outputs.suite == 'dad-bod-publish'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          cd "${WORK_DIR}"
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+
       - name: Prepare Dad Bod anatomy browser runtime
         if: steps.source.outputs.suite == 'dad-bod-anatomy'
         uses: actions/setup-node@v4
@@ -315,6 +332,17 @@ jobs:
           run_check "generated artifact privacy regression" node scripts/test-static-publish-artifact.mjs
 
           echo "PASS: All Dad Bod static publish/privacy regression checks."
+
+      - name: Run live preview PWA browser acceptance
+        if: steps.source.outputs.suite == 'dad-bod-publish'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          PWA_BASE_URL: https://dad-bod-hq-privacy-preview.onrender.com
+        run: |
+          set -euo pipefail
+          cd "${WORK_DIR}"
+          node scripts/test-pwa-browser.mjs
 
       - name: Run the existing Home HQ scaffold validation
         if: steps.source.outputs.suite == 'home-hq'
