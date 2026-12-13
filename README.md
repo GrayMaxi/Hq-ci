@@ -57,7 +57,7 @@ The current Dad Bod full suite runs every `scripts/validate-*.mjs` and `scripts/
 
 ### Dad Bod privacy publish target
 
-The privacy target is deliberately separate from the full Dad Bod suite because its public source has intentionally removed static Hevy and programme references. It runs the migration validator, static publish whitelist (including fixture/symlink checks), owner-scoped Hevy adapter, PWA/offline tests and the PostgreSQL migration suite, including the private approved-programme preservation migration. It then builds the exact static artifact and verifies the generated dist contains only the ten approved runtime assets, no symlinks and no forbidden private programme/history or owner-specific movement fields. It does not deploy or connect to live Supabase/Render.
+The privacy target is deliberately separate from the full Dad Bod suite because its public source has intentionally removed static Hevy and programme references. It runs the migration validator, static publish whitelist (including fixture/symlink checks), owner-scoped Hevy adapter, PWA/offline tests and the PostgreSQL migration suite, including the private approved-programme preservation migration. It then builds the exact static artifact and verifies the generated dist contains only the ten approved runtime assets, no symlinks and no forbidden private programme/history or owner-specific movement fields. Finally, it runs the read-only Playwright/Chromium acceptance against the already-deployed isolated preview: manifest, self-hosted font delivery/rendering, service-worker control/cache, mobile overflow and offline unauthenticated sign-in gate. It does not deploy or connect to live Supabase/Render.
 
 ### Home HQ cloud foundation target
 
