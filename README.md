@@ -17,6 +17,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 |---|---:|---|
 | `dad-bod-security` | Dad Bod HQ #170 | Full Node/static validators, PostgreSQL 17 migration/ownership/ACL tests, Deno checks and Edge tests |
 | `dad-bod-ingest` | Dad Bod HQ #171 | Full Dad Bod suite plus Deno ingest validation tests |
+| `dad-bod-edge-hardening` | Dad Bod HQ #182 | Full Node/static validators, disposable PostgreSQL 17 migration and concurrency tests, Deno Edge Function type checks and unit tests for the isolated moderation/rate-limit hardening PR |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
@@ -41,7 +42,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-edge-hardening`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
