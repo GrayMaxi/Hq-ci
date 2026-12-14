@@ -454,7 +454,7 @@ jobs:
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1 && \
-             bash -n scripts/ci/validate-household-snapshot.sh && \ >>"${LOG_FILE}" 2>&1
+             bash -n scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ Edge Function checks, PostgreSQL earning, parent records, child accounts and consistent household snapshot suites."
           else
