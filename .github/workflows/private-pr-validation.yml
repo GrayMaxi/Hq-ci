@@ -198,10 +198,10 @@ jobs:
           cd "${WORK_DIR}"
           for script in scripts/validate-*.mjs scripts/test-*.mjs; do
             [[ -f "${script}" ]] || continue
-            node --check "${script}"
+            node --check "${script}" >>"${LOG_FILE}" 2>&1
             node "${script}" >>"${LOG_FILE}" 2>&1
           done
-          bash -n scripts/test-migrations-postgres.sh
+          bash -n scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1
           bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1
           mapfile -t ENTRYPOINTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -type f | sort)
           if [[ ${#ENTRYPOINTS[@]} -gt 0 ]]; then deno check "${ENTRYPOINTS[@]}" >>"${LOG_FILE}" 2>&1; fi
@@ -277,7 +277,7 @@ jobs:
             scripts/validate-cp3-bone-reference-manifest.mjs \
             scripts/validate-cp3-layered-scene-provenance.mjs \
             scripts/validate-cp3-review-template.mjs; do
-            node --check "${script}"
+            node --check "${script}" >>"${LOG_FILE}" 2>&1
             node "${script}" >>"${LOG_FILE}" 2>&1
           done
           node scripts/serve-static.mjs >"${SERVER_LOG}" 2>&1 &
@@ -341,8 +341,16 @@ jobs:
           PWA_BASE_URL: https://dad-bod-hq-privacy-preview.onrender.com
         run: |
           set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-pwa-browser-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          node scripts/test-pwa-browser.mjs
+          if node scripts/test-pwa-browser.mjs >"${LOG_FILE}" 2>&1; then
+            echo "PASS: Dad Bod live-preview PWA browser acceptance."
+          else
+            echo "FAIL: Dad Bod live-preview PWA browser acceptance; detailed output withheld."
+            exit 1
+          fi
 
       - name: Run the existing Home HQ scaffold validation
         if: steps.source.outputs.suite == 'home-hq'
@@ -356,7 +364,7 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
-          bash -n scripts/ci/validate-scaffold.sh
+          bash -n scripts/ci/validate-scaffold.sh >>"${LOG_FILE}" 2>&1
           if bash scripts/ci/validate-scaffold.sh >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ safe public scaffold validation only."
           else
@@ -388,7 +396,7 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
-          bash -n scripts/ci/validate-earning-transaction.sh
+          bash -n scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1
           if bash scripts/ci/validate-earning-transaction.sh >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ isolated earning transaction integration suite."
           else
@@ -423,18 +431,18 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          node --check public/js/home-hq-preview.js
-          node --check public/js/home-hq-backup.js
-          node --check public/js/home-hq-cloud-schedule.js
-          node --check public/js/home-hq-cloud.js
-          node --check public/js/home-hq-parent-api.js
-          node --check public/js/home-hq-child-api.js
-          node --check scripts/build-home-hq-config.mjs
+          node --check public/js/home-hq-preview.js >>"${LOG_FILE}" 2>&1
+          node --check public/js/home-hq-backup.js >>"${LOG_FILE}" 2>&1
+          node --check public/js/home-hq-cloud-schedule.js >>"${LOG_FILE}" 2>&1
+          node --check public/js/home-hq-cloud.js >>"${LOG_FILE}" 2>&1
+          node --check public/js/home-hq-parent-api.js >>"${LOG_FILE}" 2>&1
+          node --check public/js/home-hq-child-api.js >>"${LOG_FILE}" 2>&1
+          node --check scripts/build-home-hq-config.mjs >>"${LOG_FILE}" 2>&1
           node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-planner-ui.test.cjs scripts/ci/home-hq-backup.test.cjs scripts/ci/home-hq-cloud-schedule.test.cjs scripts/ci/home-hq-parent-api.test.cjs scripts/ci/home-hq-child-api.test.cjs scripts/ci/home-hq-cloud-config.test.cjs scripts/ci/home-hq-cloud-portal.test.cjs scripts/ci/home-hq-parent-session-guard.test.cjs scripts/ci/home-hq-parent-command-receipts.test.cjs >>"${LOG_FILE}" 2>&1
-          bash -n scripts/ci/validate-edge-functions.sh
-          bash -n scripts/ci/validate-earning-transaction.sh
-          bash -n scripts/ci/validate-parent-record-command.sh
-          bash -n scripts/ci/validate-child-account.sh
+          bash -n scripts/ci/validate-edge-functions.sh >>"${LOG_FILE}" 2>&1
+          bash -n scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1
+          bash -n scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1
+          bash -n scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1
           # Each SQL harness builds public/auth schemas and fixture tables. Use
           # separate disposable databases; PostgreSQL roles are cluster-global
           # and each script creates them idempotently.
@@ -446,7 +454,7 @@ jobs:
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1 && \
-             bash -n scripts/ci/validate-household-snapshot.sh && \
+             bash -n scripts/ci/validate-household-snapshot.sh && \ >>"${LOG_FILE}" 2>&1
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ Edge Function checks, PostgreSQL earning, parent records, child accounts and consistent household snapshot suites."
           else
@@ -528,7 +536,7 @@ jobs:
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
           trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          bash -n scripts/ci/validate-child-access.sh
+          bash -n scripts/ci/validate-child-access.sh >>"${LOG_FILE}" 2>&1
           if bash scripts/ci/validate-child-access.sh >"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ isolated child access PostgreSQL tests."
           else
