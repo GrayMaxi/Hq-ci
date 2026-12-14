@@ -195,6 +195,7 @@ jobs:
         env:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          HQ_DISPOSABLE_DB: "1"
         run: |
           set -euo pipefail
           set +x
@@ -303,6 +304,7 @@ jobs:
         env:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          HQ_DISPOSABLE_DB: "1"
         run: |
           set -euo pipefail
           set +x
