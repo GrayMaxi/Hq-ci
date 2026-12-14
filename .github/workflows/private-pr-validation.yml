@@ -253,10 +253,24 @@ jobs:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
         run: |
           set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-picker-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
           cd "${WORK_DIR}"
-          node --check data/exercise-picker.v1.mjs
-          node --check scripts/test-exercise-picker.mjs
-          node scripts/test-exercise-picker.mjs
+          run_check() {
+            label="$1"
+            shift
+            if "$@" >>"${LOG_FILE}" 2>&1; then
+              echo "PASS: ${label}"
+            else
+              status=$?
+              echo "::error title=Dad Bod picker validation failed::${label} failed (exit ${status}); detailed output withheld."
+              exit "${status}"
+            fi
+          }
+          run_check "Dad Bod picker module syntax" node --check data/exercise-picker.v1.mjs
+          run_check "Dad Bod picker regression syntax" node --check scripts/test-exercise-picker.mjs
+          run_check "Dad Bod exact-equipment picker regression suite" node scripts/test-exercise-picker.mjs
           echo "PASS: Dad Bod exact-equipment picker eligibility and ranking regression suite."
 
       - name: Prepare Dad Bod anatomy browser runtime
