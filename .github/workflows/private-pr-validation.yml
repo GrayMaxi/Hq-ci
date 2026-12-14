@@ -203,17 +203,33 @@ jobs:
           trap 'rm -f "${LOG_FILE}"' EXIT
 
           cd "${WORK_DIR}"
+          run_check() {
+            label="$1"
+            shift
+            if "$@" >>"${LOG_FILE}" 2>&1; then
+              echo "PASS: ${label}"
+            else
+              status=$?
+              echo "::error title=Dad Bod validation failed::${label} failed (exit ${status}); detailed output withheld."
+              exit "${status}"
+            fi
+          }
+
           for script in scripts/validate-*.mjs scripts/test-*.mjs; do
             [[ -f "${script}" ]] || continue
-            node --check "${script}"
-            node "${script}" >>"${LOG_FILE}" 2>&1
+            run_check "Dad Bod Node syntax checks" node --check "${script}"
+            run_check "Dad Bod Node regression scripts" node "${script}"
           done
-          bash -n scripts/test-migrations-postgres.sh
-          bash scripts/test-migrations-postgres.sh >>"${LOG_FILE}" 2>&1
+          run_check "PostgreSQL harness syntax" bash -n scripts/test-migrations-postgres.sh
+          run_check "Disposable PostgreSQL 17 migration and concurrency suite" bash scripts/test-migrations-postgres.sh
           mapfile -t ENTRYPOINTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -type f | sort)
-          if [[ ${#ENTRYPOINTS[@]} -gt 0 ]]; then deno check "${ENTRYPOINTS[@]}" >>"${LOG_FILE}" 2>&1; fi
+          if [[ ${#ENTRYPOINTS[@]} -gt 0 ]]; then
+            run_check "Deno Edge Function type checks" deno check "${ENTRYPOINTS[@]}"
+          fi
           mapfile -t TESTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name '*.test.ts' -type f | sort)
-          if [[ ${#TESTS[@]} -gt 0 ]]; then deno test "${TESTS[@]}" >>"${LOG_FILE}" 2>&1; fi
+          if [[ ${#TESTS[@]} -gt 0 ]]; then
+            run_check "Deno Edge Function unit tests" deno test "${TESTS[@]}"
+          fi
           echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests and Deno Edge Function checks."
 
       - name: Prepare Dad Bod PostgreSQL test client
