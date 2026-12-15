@@ -17,7 +17,9 @@ This public repository contains **automation and operating notes only**. Dad Bod
 |---|---:|---|
 | `dad-bod-security` | Dad Bod HQ #170 | Full Node/static validators, PostgreSQL 17 migration/ownership/ACL tests, Deno checks and Edge tests |
 | `dad-bod-ingest` | Dad Bod HQ #171 | Full Dad Bod suite plus Deno ingest validation tests |
-| `dad-bod-edge-hardening` | Dad Bod HQ #182 | Full Node/static validators, disposable PostgreSQL 17 migration and concurrency tests, Deno Edge Function type checks and unit tests for the isolated moderation/rate-limit hardening PR |
+| `dad-bod-edge-hardening` | Dad Bod HQ #182 (superseded; closed unmerged) | Historical validation target; retained for traceability, not the current integration candidate |
+| `dad-bod-edge-hardening-reconciled` | Dad Bod HQ #187 | Full Node/static validators, disposable PostgreSQL 17 migration/concurrency tests, Deno Edge Function type checks and unit tests for the reconciled moderation/rate-limit hardening candidate |
+| `dad-bod-exercise-picker` | Dad Bod HQ #180 | Isolated Node syntax and 42-assertion exact-equipment picker regression; does not validate app integration or catalogue/inventory mapping |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
@@ -30,7 +32,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `home-hq-no-fines` | Home HQ #11 | Historical no-fines and Theo participation Node regressions |
 | `home-hq-doop-prereq` | Home HQ #12 | Historical Doop daily prerequisite Node regressions |
 
-The new targets are manual-only and have **not yet been dispatched**. Do not infer a test pass from adding a target.
+All targets are manual-only. Adding or retaining a target does not imply a test pass; use the exact run and commit evidence recorded in the relevant private-project checkpoint.
 
 ## Why this repository is public
 
@@ -42,7 +44,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select the relevant fixed target from the manual workflow. The picker target validates only the isolated PR #180 module; the reconciled Edge hardening target is `dad-bod-edge-hardening-reconciled` (PR #187). The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
