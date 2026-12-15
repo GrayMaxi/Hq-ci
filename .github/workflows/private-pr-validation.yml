@@ -13,6 +13,7 @@ on:
           - dad-bod-security
           - dad-bod-ingest
           - dad-bod-edge-hardening
+          - dad-bod-edge-hardening-reconciled
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-anatomy
@@ -88,6 +89,11 @@ jobs:
             dad-bod-edge-hardening)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="182"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-edge-hardening-reconciled)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="187"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
