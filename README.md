@@ -20,6 +20,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-edge-hardening` | Dad Bod HQ #182 | Full Node/static validators, disposable PostgreSQL 17 migration and concurrency tests, Deno Edge Function type checks and unit tests for the isolated moderation/rate-limit hardening PR |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
+| `dad-bod-exercise-picker` | Dad Bod HQ #180 | Isolated exact-equipment picker taxonomy, legacy inventory adapter, fail-closed setup eligibility and minimum-evidence ranking regression |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
 | `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API, child API and cloud-config tests; preview/cloud UI and build-config syntax checks; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account task/session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
@@ -42,7 +43,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-exercise-picker`, `dad-bod-anatomy` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -81,3 +82,8 @@ A failed validation is reported as failed without exposing raw test output in pu
 - Never add source files, private logs, test fixtures, application data, credentials or build artifacts here.
 - Keep the token read-only and limited to the two private repositories above.
 - Revoke the token if this repository or its default-branch workflow is compromised.
+
+
+### Dad Bod exact-equipment picker target
+
+The `dad-bod-exercise-picker` target fetches the fixed Dad Bod HQ PR #180 head and runs only the isolated picker module syntax check and `scripts/test-exercise-picker.mjs` under Node 22. It does not run the full Dad Bod app, access Supabase/Render, change inventory or integrate the picker. It is manual-only and must be merged into Hq-ci's default branch before it appears in the dispatch target list. A successful run validates the isolated 34-assertion picker suite only; it does not approve catalogue mapping or app integration.
