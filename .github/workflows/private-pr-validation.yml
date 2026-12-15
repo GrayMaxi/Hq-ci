@@ -210,7 +210,12 @@ jobs:
               echo "PASS: ${label}"
             else
               status=$?
-              echo "::error title=Dad Bod validation failed::${label} failed (exit ${status}); detailed output withheld."
+              echo "::error title=Dad Bod validation failed::${label} failed (exit ${status})."
+              # Emit only PostgreSQL's primary error summary. Never print SQL
+              # CONTEXT, DETAIL, function bodies, credentials or the full log.
+              if [[ "${label}" == "Disposable PostgreSQL 17 migration and concurrency suite" ]]; then
+                grep -E '(^|[[:space:]])(ERROR|FATAL):|psql:.*(error|Error)' "${LOG_FILE}" | tail -n 8 || true
+              fi
               exit "${status}"
             fi
           }
@@ -478,7 +483,7 @@ jobs:
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1 && \
-             bash -n scripts/ci/validate-household-snapshot.sh && \ >>"${LOG_FILE}" 2>&1
+             bash -n scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1 && \
              DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1; then
             echo "PASS: Home HQ Edge Function checks, PostgreSQL earning, parent records, child accounts and consistent household snapshot suites."
           else
