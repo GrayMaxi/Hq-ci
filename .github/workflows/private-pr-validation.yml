@@ -211,10 +211,16 @@ jobs:
             else
               status=$?
               echo "::error title=Dad Bod validation failed::${label} failed (exit ${status})."
-              # Emit only PostgreSQL's primary error summary. Never print SQL
-              # CONTEXT, DETAIL, function bodies, credentials or the full log.
+              # Emit only approved, low-risk harness checkpoints and primary
+              # PostgreSQL error summaries. Never print SQL CONTEXT, DETAIL,
+              # query text, function bodies, credentials or the full log.
               if [[ "${label}" == "Disposable PostgreSQL 17 migration and concurrency suite" ]]; then
-                grep -E '(^|[[:space:]])(ERROR|FATAL):|psql:.*(error|Error)' "${LOG_FILE}" | tail -n 8 || true
+                SUMMARY="$(grep -E '(^|[[:space:]])(ERROR|FATAL):|psql:.*(error|Error)|^(Preparing Supabase-compatible roles|Replaying all tracked application migrations|Applying supabase/migrations/[0-9_]+|Checking table, RLS, policy and privilege invariants|Clean migration replay and invariants passed|Checking concurrent moderation claims|Checking translation cache|Checking moderation lease timestamps|Could not |Expected exactly |Translation cache accepted|A contribution-row lock wait|An expired moderation worker|PASS:)' "${LOG_FILE}" | tail -n 20 || true)"
+                if [[ -n "${SUMMARY}" ]]; then
+                  printf '%s\\n' "${SUMMARY}"
+                else
+                  echo "No approved PostgreSQL harness checkpoint or primary error summary was recorded."
+                fi
               fi
               exit "${status}"
             fi
