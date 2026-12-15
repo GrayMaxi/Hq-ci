@@ -12,7 +12,7 @@ on:
           - dad-bod-docs
           - dad-bod-security
           - dad-bod-ingest
-- dad-bod-edge-hardening
+          - dad-bod-edge-hardening
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-anatomy
