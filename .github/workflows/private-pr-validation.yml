@@ -20,6 +20,7 @@ on:
           - dad-bod-privacy-first
           - dad-bod-ingest-hardening
           - dad-bod-master-v23-seed
+          - dad-bod-integration-candidate
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-anatomy
@@ -130,6 +131,11 @@ jobs:
             dad-bod-master-v23-seed)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="192"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-integration-candidate)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="194"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
