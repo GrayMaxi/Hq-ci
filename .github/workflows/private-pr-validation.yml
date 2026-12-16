@@ -14,6 +14,13 @@ on:
           - dad-bod-ingest
           - dad-bod-edge-hardening
           - dad-bod-edge-hardening-reconciled
+          - dad-bod-programme-preservation
+          - dad-bod-static-publish-rollback
+          - dad-bod-static-publish-privacy-rollback
+          - dad-bod-privacy-first
+          - dad-bod-ingest-hardening
+          - dad-bod-master-v23-seed
+          - dad-bod-integration-candidate
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-anatomy
@@ -94,6 +101,41 @@ jobs:
             dad-bod-edge-hardening-reconciled)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="187"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-programme-preservation)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="191"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-static-publish-rollback)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="190"
+              SUITE="dad-bod-static-publish-rollback"
+              ;;
+            dad-bod-static-publish-privacy-rollback)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="193"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-privacy-first)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="181"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-ingest-hardening)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="189"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-master-v23-seed)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="192"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-integration-candidate)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="194"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
@@ -234,6 +276,17 @@ jobs:
 
           for script in scripts/validate-*.mjs scripts/test-*.mjs; do
             [[ -f "${script}" ]] || continue
+            # These acceptance scripts require a generated artifact or a live preview.
+            # Check syntax in this suite, but defer execution to the post-build or
+            # explicitly selected live-preview suite respectively.
+            if [[ "${script}" == "scripts/test-static-publish-artifact.mjs" ]]; then
+              run_check "Generated artifact test syntax" node --check "${script}"
+              continue
+            fi
+            if [[ "${script}" == "scripts/test-pwa-browser.mjs" ]]; then
+              run_check "PWA browser acceptance test syntax" node --check "${script}"
+              continue
+            fi
             run_check "Dad Bod Node syntax checks" node --check "${script}"
             run_check "Dad Bod Node regression scripts" node "${script}"
           done
@@ -247,7 +300,13 @@ jobs:
           if [[ ${#TESTS[@]} -gt 0 ]]; then
             run_check "Deno Edge Function unit tests" deno test "${TESTS[@]}"
           fi
-          echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests and Deno Edge Function checks."
+          if [[ -f scripts/build-static-site.sh ]]; then
+            run_check "Static site allowlist build" bash scripts/build-static-site.sh
+          fi
+          if [[ -f scripts/test-static-publish-artifact.mjs ]]; then
+            run_check "Generated artifact privacy regression" node scripts/test-static-publish-artifact.mjs
+          fi
+          echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests, Deno Edge Function checks and generated static artifact validation."
 
       - name: Prepare Dad Bod PostgreSQL test client
         if: steps.source.outputs.suite == 'dad-bod-publish'
@@ -273,6 +332,42 @@ jobs:
           cd "${WORK_DIR}"
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
+
+      - name: Prepare Dad Bod static publish rollback Node runtime
+        if: steps.source.outputs.suite == 'dad-bod-static-publish-rollback'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run isolated Dad Bod static publish rollback regression
+        if: steps.source.outputs.suite == 'dad-bod-static-publish-rollback'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/private-hq-static-publish-validation.log"
+          trap 'rm -f "${LOG_FILE}"' EXIT
+          cd "${WORK_DIR}"
+          run_check() {
+            label="$1"
+            shift
+            if "$@" >>"${LOG_FILE}" 2>&1; then
+              echo "PASS: ${label}"
+            else
+              status=$?
+              echo "::error title=Dad Bod static publish validation failed::${label} failed (exit ${status}); detailed output withheld."
+              exit "${status}"
+            fi
+          }
+          run_check "static build shell syntax" bash -n scripts/build-static-site.sh
+          run_check "static whitelist test syntax" node --check scripts/test-static-publish-whitelist.mjs
+          run_check "static publish rollback/allowlist regression" node scripts/test-static-publish-whitelist.mjs
+          run_check "static allowlist build" bash scripts/build-static-site.sh
+          run_check "generated artifact test syntax" node --check scripts/test-static-publish-artifact.mjs
+          run_check "generated artifact privacy regression" node scripts/test-static-publish-artifact.mjs
+          echo "PASS: Dad Bod static publish rollback, allowlist and generated-artifact privacy regression."
 
       - name: Prepare Dad Bod anatomy browser runtime
         if: steps.source.outputs.suite == 'dad-bod-anatomy'
