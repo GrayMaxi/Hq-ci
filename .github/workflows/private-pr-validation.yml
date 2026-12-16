@@ -16,6 +16,7 @@ on:
           - dad-bod-edge-hardening-reconciled
           - dad-bod-programme-preservation
           - dad-bod-static-publish-rollback
+          - dad-bod-static-publish-privacy-rollback
           - dad-bod-privacy-first
           - dad-bod-ingest-hardening
           - dad-bod-master-v23-seed
@@ -110,6 +111,11 @@ jobs:
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="190"
               SUITE="dad-bod-static-publish-rollback"
+              ;;
+            dad-bod-static-publish-privacy-rollback)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="193"
+              SUITE="dad-bod"
               ;;
             dad-bod-privacy-first)
               REPOSITORY="GrayMaxi/dad-bod-hq"
