@@ -252,6 +252,12 @@ jobs:
 
           for script in scripts/validate-*.mjs scripts/test-*.mjs; do
             [[ -f "${script}" ]] || continue
+            # The generated-artifact test requires dist. Run its syntax check here,
+            # but execute it only after the static builder has produced the artifact.
+            if [[ "${script}" == "scripts/test-static-publish-artifact.mjs" ]]; then
+              run_check "Generated artifact test syntax" node --check "${script}"
+              continue
+            fi
             run_check "Dad Bod Node syntax checks" node --check "${script}"
             run_check "Dad Bod Node regression scripts" node "${script}"
           done
@@ -265,7 +271,13 @@ jobs:
           if [[ ${#TESTS[@]} -gt 0 ]]; then
             run_check "Deno Edge Function unit tests" deno test "${TESTS[@]}"
           fi
-          echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests and Deno Edge Function checks."
+          if [[ -f scripts/build-static-site.sh ]]; then
+            run_check "Static site allowlist build" bash scripts/build-static-site.sh
+          fi
+          if [[ -f scripts/test-static-publish-artifact.mjs ]]; then
+            run_check "Generated artifact privacy regression" node scripts/test-static-publish-artifact.mjs
+          fi
+          echo "PASS: Dad Bod static validators, Node regression tests, PostgreSQL 17 migration tests, Deno Edge Function checks and generated static artifact validation."
 
       - name: Prepare Dad Bod PostgreSQL test client
         if: steps.source.outputs.suite == 'dad-bod-publish'
