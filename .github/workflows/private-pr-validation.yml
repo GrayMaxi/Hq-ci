@@ -18,6 +18,7 @@ on:
           - dad-bod-static-publish-rollback
           - dad-bod-privacy-first
           - dad-bod-ingest-hardening
+          - dad-bod-master-v23-seed
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-anatomy
@@ -118,6 +119,11 @@ jobs:
             dad-bod-ingest-hardening)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="189"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-master-v23-seed)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="192"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
