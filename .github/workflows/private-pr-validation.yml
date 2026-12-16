@@ -252,10 +252,15 @@ jobs:
 
           for script in scripts/validate-*.mjs scripts/test-*.mjs; do
             [[ -f "${script}" ]] || continue
-            # The generated-artifact test requires dist. Run its syntax check here,
-            # but execute it only after the static builder has produced the artifact.
+            # These acceptance scripts require a generated artifact or a live preview.
+            # Check syntax in this suite, but defer execution to the post-build or
+            # explicitly selected live-preview suite respectively.
             if [[ "${script}" == "scripts/test-static-publish-artifact.mjs" ]]; then
               run_check "Generated artifact test syntax" node --check "${script}"
+              continue
+            fi
+            if [[ "${script}" == "scripts/test-pwa-browser.mjs" ]]; then
+              run_check "PWA browser acceptance test syntax" node --check "${script}"
               continue
             fi
             run_check "Dad Bod Node syntax checks" node --check "${script}"
