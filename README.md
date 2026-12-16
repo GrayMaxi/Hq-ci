@@ -22,6 +22,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-static-publish-rollback` | Dad Bod HQ #190 | Isolated Node 22 static publish rollback, symlink/stale-path/allowlist regression and generated-artifact privacy checks; no live preview or database |
 | `dad-bod-privacy-first` | Dad Bod HQ #181 | Full Node 22, disposable PostgreSQL 17 migration, Deno Edge type/unit and all checked-in Dad Bod Node validator/regression suites; no live preview or hosted services |
 | `dad-bod-ingest-hardening` | Dad Bod HQ #189 | Full Node 22, disposable PostgreSQL 17 migration/concurrency, Deno Edge type/unit and checked-in validator/regression suites for streamed ingestion; no live preview or production services |
+| `dad-bod-master-v23-seed` | Dad Bod HQ #192 | Full Dad Bod Node/static validators, disposable PostgreSQL 17 migration replay and Deno Edge checks for the canonical Master v23 programme-seed correction; no live services |
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
@@ -46,7 +47,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select one of `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening`, `dad-bod-master-v23-seed` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -105,3 +106,8 @@ The `dad-bod-privacy-first` target fetches only the fixed Dad Bod HQ PR #181 hea
 ### Dad Bod streamed-ingestion validation target
 
 The `dad-bod-ingest-hardening` target fetches only the fixed Dad Bod HQ PR #189 head and runs the existing full `dad-bod` suite with Node 22, disposable PostgreSQL 17 and Deno Edge checks. It is manual-only, validates PR #189 in isolation atop PR #187, and does not access live Supabase/Render or the live preview.
+
+
+### Dad Bod canonical Master v23 programme-seed target
+
+The `dad-bod-master-v23-seed` target fetches only the fixed Dad Bod HQ PR #192 head and runs the existing full `dad-bod` suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration replay and Deno Edge type/unit tests. This specifically validates the corrected pending programme-preservation migration and exact Master v23 session-order assertions. It is manual-only and does not connect to live Supabase/Render, apply migrations, deploy or merge.
