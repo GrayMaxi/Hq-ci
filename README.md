@@ -93,6 +93,10 @@ A failed validation is reported as failed without exposing raw test output in pu
 The `dad-bod-programme-preservation` target fetches only the fixed Dad Bod HQ PR #191 head and reuses the existing full `dad-bod` validation job with a disposable PostgreSQL 17 service, Node 22 and Deno. It runs every validator/regression script on that isolated PR head, including the programme payload validator and fail-closed migration harness. It does not connect to live Supabase or Render, apply a migration, deploy, or merge. It does not validate the eventual combined PR #187 Edge-hardening + PR #191 programme-preservation integration; that remains a separate reconciliation gate. The target is manual-only and has not been dispatched.
 
 
+### Dad Bod privacy static-publish rollback target
+
+The `dad-bod-static-publish-privacy-rollback` target fetches only the fixed Dad Bod HQ PR #193 head, which ports rollback-protected artifact promotion into the newer PR #181 privacy builder while preserving its 15-file runtime allowlist. It runs the full Dad Bod Node 22 / disposable PostgreSQL 17 / Deno suite, including stale stage/backup and injected promotion-failure regressions. It does not access live Supabase or Render and does not deploy. It is manual-only and has not been dispatched.
+
 ### Dad Bod static publish rollback target
 
 The `dad-bod-static-publish-rollback` target fetches only the fixed Dad Bod HQ PR #190 head and runs the static build shell syntax check, Node 22 whitelist/rollback regression (including symlink and stale staging/backup fixtures), allowlist build and generated-artifact privacy regression. It deliberately does not run live-preview browser acceptance or connect to Supabase/Render. It is manual-only and has not been dispatched.
