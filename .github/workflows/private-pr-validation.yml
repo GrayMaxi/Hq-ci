@@ -269,7 +269,7 @@ jobs:
                 else
                   echo "No approved PostgreSQL harness checkpoint or primary error summary was recorded."
                 fi
-              elif [[ "${label}" == "Dad Bod Node regression scripts" && "${script:-}" == "scripts/test-chart-data-integrity.mjs" ]]; then
+              elif [[ "${label}" == "Dad Bod Node regression scripts" && "${script:-}" == "scripts/validate-hq.mjs" ]]; then
                 # This specific regression file contains synthetic fixtures and
                 # static assertion messages only. Emit its stack location, not
                 # assertion actual/expected payloads or the captured test log.
@@ -277,7 +277,7 @@ jobs:
                 if [[ -n "${LOCATION}" ]]; then
                   printf '%s\\n' "${LOCATION}"
                 else
-                  echo "Chart-integrity regression failed; no approved stack location was recorded."
+                  echo "HQ validator failed; no approved stack location was recorded."
                 fi
               fi
               exit "${status}"
