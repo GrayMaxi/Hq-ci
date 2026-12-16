@@ -115,3 +115,8 @@ The `dad-bod-ingest-hardening` target fetches only the fixed Dad Bod HQ PR #189 
 ### Dad Bod canonical Master v23 programme-seed target
 
 The `dad-bod-master-v23-seed` target fetches only the fixed Dad Bod HQ PR #192 head and runs the existing full `dad-bod` suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration replay and Deno Edge type/unit tests. This specifically validates the corrected pending programme-preservation migration and exact Master v23 session-order assertions. It is manual-only and does not connect to live Supabase/Render, apply migrations, deploy or merge.
+
+
+### Dad Bod combined privacy / Edge / Hevy integration candidate
+
+The `dad-bod-integration-candidate` target fetches only the fixed Dad Bod HQ PR #194 head and reuses the existing full `dad-bod` validation suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration/concurrency tests and Deno Edge type/unit tests. The candidate combines the privacy baseline and Master v23 preservation with the Edge hardening migration, bounded streaming ingestion, Hevy source identity validation and rollback-safe static publishing. The target remains manual-only, does not connect to live Supabase or Render, and does not merge or deploy. It has not been dispatched.
