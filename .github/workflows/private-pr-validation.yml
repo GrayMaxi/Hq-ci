@@ -252,7 +252,9 @@ jobs:
 
           cd "${WORK_DIR}"
           node --check scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
-          npm install --no-save --package-lock=false supabase@3.6.0 >>"${LOG_FILE}" 2>&1
+          node --check scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
+          npm install --no-save --package-lock=false supabase@3.6.0 playwright@1.56.1 >>"${LOG_FILE}" 2>&1
+          npx --no-install playwright install --with-deps chromium >>"${LOG_FILE}" 2>&1
           npx --no-install supabase --version >>"${LOG_FILE}" 2>&1
 
           # This is a disposable, local-only stack. No project link, access token,
@@ -303,7 +305,13 @@ jobs:
           SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
             node scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
 
-          echo "PASS: local Supabase Auth, REST/RLS, private Storage and five Edge Function authorization checks."
+          bash scripts/build-static-site.sh >>"${LOG_FILE}" 2>&1
+          SUPABASE_LOCAL_URL="${API_URL}" \
+          SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
+            node scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
+
+          echo "PASS: local Supabase Auth, REST/RLS, private Storage, five Edge Function authorization checks and authenticated offline/two-context browser acceptance."
           echo "PASS: all Supabase services and synthetic accounts were isolated to the disposable runner."
 
       - name: Prepare Dad Bod validation runtime
