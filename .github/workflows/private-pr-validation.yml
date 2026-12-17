@@ -23,6 +23,7 @@ on:
           - dad-bod-integration-candidate
           - dad-bod-journey
           - dad-bod-publish
+          - dad-bod-supabase-local
           - dad-bod-anatomy
           - home-hq
           - home-hq-earning
@@ -148,6 +149,11 @@ jobs:
               PR_NUMBER="181"
               SUITE="dad-bod-publish"
               ;;
+            dad-bod-supabase-local)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="181"
+              SUITE="dad-bod-supabase-local"
+              ;;
             dad-bod-anatomy)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="155"
@@ -215,6 +221,89 @@ jobs:
           echo "repository=${REPOSITORY}" >> "${GITHUB_OUTPUT}"
           echo "pr_number=${PR_NUMBER}" >> "${GITHUB_OUTPUT}"
           echo "Fetched ${REPOSITORY} PR #${PR_NUMBER} at ${COMMIT_SHA}."
+
+      - name: Prepare Dad Bod local Supabase runtime
+        if: steps.source.outputs.suite == 'dad-bod-supabase-local'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run isolated Dad Bod local Supabase Auth, RLS, Storage and Edge acceptance
+        if: steps.source.outputs.suite == 'dad-bod-supabase-local'
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          set +x
+          LOG_FILE="${RUNNER_TEMP}/dad-bod-local-supabase.log"
+          FUNCTION_LOG="${RUNNER_TEMP}/dad-bod-local-edge.log"
+          ENV_FILE="${RUNNER_TEMP}/dad-bod-local-edge.env"
+          FUNCTION_PID=""
+          cleanup() {
+            if [[ -n "${FUNCTION_PID}" ]]; then kill "${FUNCTION_PID}" 2>/dev/null || true; fi
+            if [[ -n "${WORK_DIR:-}" ]]; then
+              cd "${WORK_DIR}" 2>/dev/null || true
+              npx --no-install supabase stop --no-backup >/dev/null 2>&1 || true
+            fi
+            rm -f "${LOG_FILE}" "${FUNCTION_LOG}" "${ENV_FILE}"
+          }
+          trap cleanup EXIT
+
+          cd "${WORK_DIR}"
+          npm install --no-save --package-lock=false supabase@3.6.0 >>"${LOG_FILE}" 2>&1
+          npx --no-install supabase --version >>"${LOG_FILE}" 2>&1
+
+          # This is a disposable, local-only stack. No project link, access token,
+          # hosted URL, production key or live database credential is provided.
+          npx --no-install supabase start --exclude studio,mailpit,analytics,vector,logflare >>"${LOG_FILE}" 2>&1
+          npx --no-install supabase db reset --local --no-seed >>"${LOG_FILE}" 2>&1
+
+          STATUS="$(npx --no-install supabase status -o env)"
+          value_for() {
+            local key="$1"
+            printf '%s\n' "${STATUS}" | sed -n "s/^${key}=//p" | head -n 1 | tr -d '"'
+          }
+          API_URL="$(value_for API_URL)"
+          ANON_KEY="$(value_for ANON_KEY)"
+          SERVICE_ROLE_KEY="$(value_for SERVICE_ROLE_KEY)"
+          if [[ -z "${ANON_KEY}" ]]; then ANON_KEY="$(value_for PUBLISHABLE_KEY)"; fi
+          if [[ -z "${SERVICE_ROLE_KEY}" ]]; then SERVICE_ROLE_KEY="$(value_for SECRET_KEY)"; fi
+          if [[ "${API_URL}" != http://127.0.0.1:* && "${API_URL}" != http://localhost:* ]] || [[ -z "${ANON_KEY}" || -z "${SERVICE_ROLE_KEY}" ]]; then
+            echo "Local Supabase status did not provide loopback URL and local API keys." >&2
+            exit 1
+          fi
+
+          # Edge Runtime runs in Docker and reaches the local API through Kong.
+          # These demo keys exist only on the ephemeral runner.
+          {
+            printf 'SUPABASE_URL=http://kong:8000\n'
+            printf 'SUPABASE_ANON_KEY=%s\n' "${ANON_KEY}"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "${SERVICE_ROLE_KEY}"
+          } > "${ENV_FILE}"
+
+          npx --no-install supabase functions serve --env-file "${ENV_FILE}" >"${FUNCTION_LOG}" 2>&1 &
+          FUNCTION_PID=$!
+          READY=0
+          for attempt in {1..60}; do
+            code="$(curl --silent --max-time 3 --output /dev/null --write-out '%{http_code}' \
+              -X POST "${API_URL}/functions/v1/ingest-source-events" \
+              -H "apikey: ${ANON_KEY}" -H 'content-type: application/json' --data '{}' || true)"
+            if [[ "${code}" == "401" || "${code}" == "403" ]]; then READY=1; break; fi
+            sleep 2
+          done
+          if [[ "${READY}" != "1" ]]; then
+            echo "Local Edge Function gateway did not become ready; detailed logs withheld." >&2
+            exit 1
+          fi
+
+          SUPABASE_LOCAL_URL="${API_URL}" \
+          SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
+            node scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
+
+          echo "PASS: local Supabase Auth, REST/RLS, private Storage and five Edge Function authorization checks."
+          echo "PASS: all Supabase services and synthetic accounts were isolated to the disposable runner."
 
       - name: Prepare Dad Bod validation runtime
         if: steps.source.outputs.suite == 'dad-bod'
