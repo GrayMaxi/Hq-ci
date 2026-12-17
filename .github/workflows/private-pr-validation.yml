@@ -241,12 +241,18 @@ jobs:
           ENV_FILE="${RUNNER_TEMP}/dad-bod-local-edge.env"
           FUNCTION_PID=""
           cleanup() {
+            local status=$?
+            if [[ "${status}" -ne 0 && -f "${LOG_FILE}" ]]; then
+              echo "::error title=Local Supabase acceptance failed::Safe checkpoint summary follows; raw service logs and local API keys are withheld."
+              grep -E '^(PASS:|AssertionError \\[ERR_ASSERTION\\]:|Error:|FAIL:)' "${LOG_FILE}" | tail -n 20 || true
+            fi
             if [[ -n "${FUNCTION_PID}" ]]; then kill "${FUNCTION_PID}" 2>/dev/null || true; fi
             if [[ -n "${WORK_DIR:-}" ]]; then
               cd "${WORK_DIR}" 2>/dev/null || true
               npx --no-install supabase stop --no-backup >/dev/null 2>&1 || true
             fi
             rm -f "${LOG_FILE}" "${FUNCTION_LOG}" "${ENV_FILE}"
+            return "${status}"
           }
           trap cleanup EXIT
 
