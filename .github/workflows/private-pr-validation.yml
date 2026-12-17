@@ -259,7 +259,8 @@ jobs:
 
           # This is a disposable, local-only stack. No project link, access token,
           # hosted URL, production key or live database credential is provided.
-          npx --no-install supabase start --exclude studio,mailpit,analytics,vector,logflare >>"${LOG_FILE}" 2>&1
+          export SUPABASE_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
+          npx --no-install supabase start >>"${LOG_FILE}" 2>&1
           npx --no-install supabase db reset --local --no-seed >>"${LOG_FILE}" 2>&1
 
           STATUS="$(npx --no-install supabase status -o env)"
