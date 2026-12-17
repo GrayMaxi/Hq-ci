@@ -399,8 +399,17 @@ jobs:
               run_check "PWA browser acceptance test syntax" node --check "${script}"
               continue
             fi
-            run_check "Dad Bod Node syntax checks" node --check "${script}"
-            run_check "Dad Bod Node regression scripts" node "${script}"
+            # These local Supabase integration harnesses require the disposable
+            # Supabase stack, loopback API URL and ephemeral demo keys created by
+            # the dedicated dad-bod-supabase-local target. Syntax-check them here,
+            # but never execute them in the generic Dad Bod suite without that
+            # isolated runtime.
+            if [[ "${script}" == "scripts/test-supabase-local.mjs" || "${script}" == "scripts/test-supabase-browser.mjs" ]]; then
+              run_check "Local Supabase integration test syntax (${script})" node --check "${script}"
+              continue
+            fi
+            run_check "Dad Bod Node syntax checks (${script})" node --check "${script}"
+            run_check "Dad Bod Node regression scripts (${script})" node "${script}"
           done
           run_check "PostgreSQL harness syntax" bash -n scripts/test-migrations-postgres.sh
           run_check "Disposable PostgreSQL 17 migration and concurrency suite" bash scripts/test-migrations-postgres.sh
