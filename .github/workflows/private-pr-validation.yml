@@ -251,6 +251,7 @@ jobs:
           trap cleanup EXIT
 
           cd "${WORK_DIR}"
+          node --check scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
           npm install --no-save --package-lock=false supabase@3.6.0 >>"${LOG_FILE}" 2>&1
           npx --no-install supabase --version >>"${LOG_FILE}" 2>&1
 
