@@ -303,7 +303,13 @@ jobs:
             sleep 2
           done
           if [[ "${READY}" != "1" ]]; then
-            echo "Local Edge Function gateway did not become ready; detailed logs withheld." >&2
+            echo "Local Edge Function gateway did not become ready; last HTTP status: ${code:-unknown}." >&2
+            if [[ -f "${FUNCTION_LOG}" ]]; then
+              echo "Sanitised Edge Runtime startup diagnostics:" >&2
+              grep -Ei 'error|failed|listening|ready|started|serve' "${FUNCTION_LOG}" | tail -n 8 \
+                | sed -E 's/(SUPABASE_[A-Z_]+)=([^ ]+)/\\1=[redacted]/g; s/(Bearer[[:space:]]+)[A-Za-z0-9._-]+/\\1[redacted]/g; s/[A-Za-z0-9_-]{80,}/[redacted]/g; s#https?://[^[:space:]]+# [url]#g' \
+                | cut -c1-220 >&2 || true
+            fi
             exit 1
           fi
 
