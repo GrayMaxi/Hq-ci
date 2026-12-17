@@ -230,6 +230,7 @@ jobs:
 
       - name: Run isolated Dad Bod local Supabase Auth, RLS, Storage and Edge acceptance
         if: steps.source.outputs.suite == 'dad-bod-supabase-local'
+        timeout-minutes: 12
         shell: bash
         env:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
