@@ -244,7 +244,7 @@ jobs:
             local status=$?
             if [[ "${status}" -ne 0 && -f "${LOG_FILE}" ]]; then
               echo "::error title=Local Supabase acceptance failed::Safe checkpoint summary follows; raw service logs and local API keys are withheld."
-              grep -E '^(PASS:|AssertionError \\[ERR_ASSERTION\\]:|Error:|FAIL:)' "${LOG_FILE}" | tail -n 20 || true
+              grep -E '^(PASS:|AssertionError|Error:|FAIL:)' "${LOG_FILE}" | tail -n 20 || true
             fi
             if [[ -n "${FUNCTION_PID}" ]]; then kill "${FUNCTION_PID}" 2>/dev/null || true; fi
             if [[ -n "${WORK_DIR:-}" ]]; then
