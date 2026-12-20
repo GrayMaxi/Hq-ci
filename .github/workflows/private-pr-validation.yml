@@ -398,9 +398,9 @@ jobs:
                     # Deno may emit ANSI colour sequences even when output is
                     # redirected. Strip them before matching allowlisted fields.
                     gsub(/\033\[[0-9;]*[[:alpha:]]/, "", line)
-                    if (match(line, /TS[0-9]+ \[ERROR\\]:/)) {
+                    if (match(line, /TS[0-9]+ \[ERROR\]:/)) {
                       code=substr(line, RSTART, RLENGTH)
-                      sub(/ \[ERROR\\]:$/, "", code)
+                      sub(/ \[ERROR\]:$/, "", code)
                       print "TypeScript diagnostic " code
                       next
                     }
