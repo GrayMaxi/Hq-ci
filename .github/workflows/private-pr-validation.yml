@@ -393,17 +393,23 @@ jobs:
                 # full module details. Emit only compiler codes and relative
                 # file/line/column locations; never print diagnostic messages.
                 SUMMARY="$(awk '
-                  /^TS[0-9]+ \\[ERROR\\]:/ {
-                    code=$1
-                    sub(/ \\[ERROR\\]:$/, "", code)
-                    print "TypeScript diagnostic " code
-                    next
-                  }
-                  /at file:\/\/.*supabase\/functions\/.*:[0-9]+:[0-9]+/ {
-                    location=$0
-                    sub(/^.*supabase\/functions\//, "supabase/functions/", location)
-                    sub(/[[:space:]].*$/, "", location)
-                    print "Location: " location
+                  {
+                    line=$0
+                    # Deno may emit ANSI colour sequences even when output is
+                    # redirected. Strip them before matching allowlisted fields.
+                    gsub(/\033\\[[0-9;]*[[:alpha:]]/, "", line)
+                    if (match(line, /TS[0-9]+ \\[ERROR\\]:/)) {
+                      code=substr(line, RSTART, RLENGTH)
+                      sub(/ \\[ERROR\\]:$/, "", code)
+                      print "TypeScript diagnostic " code
+                      next
+                    }
+                    if (match(line, /at file:\/\/.*supabase\/functions\/.*:[0-9]+:[0-9]+/)) {
+                      location=substr(line, RSTART, RLENGTH)
+                      sub(/^.*supabase\/functions\//, "supabase/functions/", location)
+                      sub(/[[:space:]].*$/, "", location)
+                      print "Location: " location
+                    }
                   }
                 ' "${LOG_FILE}" | head -n 40)"
                 if [[ -n "${SUMMARY}" ]]; then
