@@ -388,6 +388,30 @@ jobs:
                   echo "No approved PostgreSQL harness checkpoint or primary error summary was recorded."
                 fi
               fi
+              if [[ "${label}" == "Deno Edge Function type checks" ]]; then
+                # TypeScript diagnostics can include private source excerpts and
+                # full module details. Emit only compiler codes and relative
+                # file/line/column locations; never print diagnostic messages.
+                SUMMARY="$(awk '
+                  /^TS[0-9]+ \\[ERROR\\]:/ {
+                    code=$1
+                    sub(/ \\[ERROR\\]:$/, "", code)
+                    print "TypeScript diagnostic " code
+                    next
+                  }
+                  /at file:\/\/.*supabase\/functions\/.*:[0-9]+:[0-9]+/ {
+                    location=$0
+                    sub(/^.*supabase\/functions\//, "supabase/functions/", location)
+                    sub(/[[:space:]].*$/, "", location)
+                    print "Location: " location
+                  }
+                ' "${LOG_FILE}" | head -n 40)"
+                if [[ -n "${SUMMARY}" ]]; then
+                  printf '%s\\n' "${SUMMARY}"
+                else
+                  echo "Deno check failed; no allowlisted TypeScript code/location was available. Raw diagnostics remain withheld."
+                fi
+              fi
               exit "${status}"
             fi
           }
