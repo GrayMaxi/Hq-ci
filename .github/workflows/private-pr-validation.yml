@@ -394,6 +394,14 @@ jobs:
                   echo "No approved PostgreSQL harness checkpoint or primary error summary was recorded."
                 fi
               fi
+              if [[ "${label}" == "Dad Bod Node regression scripts (scripts/test-bench-record-integrity.mjs)" ]]; then
+                SUMMARY="$(grep -E '^(PASS:|FAIL:)' "${LOG_FILE}" | tail -n 20 || true)"
+                if [[ -n "${SUMMARY}" ]]; then
+                  printf '%s\\n' "${SUMMARY}"
+                else
+                  echo "No approved bench regression phase marker was recorded."
+                fi
+              fi
               if [[ "${label}" == "Deno Edge Function type checks" ]]; then
                 # TypeScript diagnostics can include private source excerpts and
                 # full module details. Emit only compiler codes and relative
