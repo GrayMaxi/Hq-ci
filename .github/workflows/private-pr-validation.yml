@@ -21,6 +21,7 @@ on:
           - dad-bod-ingest-hardening
           - dad-bod-master-v23-seed
           - dad-bod-integration-candidate
+          - dad-bod-atlas-cp236
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-supabase-local
@@ -140,6 +141,11 @@ jobs:
             dad-bod-integration-candidate)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="194"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-atlas-cp236)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="204"
               SUITE="dad-bod"
               ;;
             dad-bod-translation-cache-cp203)
