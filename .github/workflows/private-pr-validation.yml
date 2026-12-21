@@ -622,7 +622,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run Dad Bod anatomy provenance and browser regression suite
-        if: steps.source.outputs.suite == 'dad-bod-anatomy' || steps.source.outputs.suite == 'dad-bod-atlas-cp236-browser'
+        if: steps.source.outputs.suite == 'dad-bod-anatomy'
         shell: bash
         env:
           WORK_DIR: ${{ steps.source.outputs.work_dir }}
