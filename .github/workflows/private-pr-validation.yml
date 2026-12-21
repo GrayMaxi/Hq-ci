@@ -25,6 +25,7 @@ on:
           - dad-bod-publish
           - dad-bod-supabase-local
           - dad-bod-integration-supabase-local
+          - dad-bod-translation-cache-cp203
           - dad-bod-anatomy
           - home-hq
           - home-hq-earning
@@ -138,6 +139,11 @@ jobs:
             dad-bod-integration-candidate)
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="194"
+              SUITE="dad-bod"
+              ;;
+            dad-bod-translation-cache-cp203)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="200"
               SUITE="dad-bod"
               ;;
             dad-bod-journey)
