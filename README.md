@@ -30,7 +30,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-integration-supabase-local` | Dad Bod HQ #194 | Disposable local Supabase Auth/RLS/Storage/Edge plus authenticated synthetic-owner offline/reconnect and browser acceptance; no hosted credentials or live project |
 | `dad-bod-supabase-local` | Dad Bod HQ #181 | Same isolated local Supabase acceptance for the privacy-first parent branch |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Historical anatomy browser target for the earlier 3D draft |
-| `dad-bod-atlas-cp236-browser` | Dad Bod HQ #204 | CP-236-specific schematic/source validators, exposure-state regression and Chromium checks for all 52 regions, Hammered Steel no-data state, Red Hot helper state, front/back controls, mobile width and Enter/Space activation |
+| `dad-bod-atlas-cp236-browser` | Dad Bod HQ #204 | CP-236-specific schematic/source validators, exposure-state regression and Chromium checks for 52 unique targets across 54 front/back paths, Hammered Steel no-data state, Red Hot helper state, front/back controls, mobile width and Enter/Space activation |
 | `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API, child API and cloud-config tests; preview/cloud UI and build-config syntax checks; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account task/session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
