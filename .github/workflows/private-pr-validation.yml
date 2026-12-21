@@ -389,15 +389,15 @@ jobs:
               if [[ "${label}" == "Disposable PostgreSQL 17 migration and concurrency suite" ]]; then
                 SUMMARY="$(grep -E '(^|[[:space:]])(ERROR|FATAL):|psql:.*(error|Error)|^(Preparing Supabase-compatible roles|Replaying all tracked application migrations|Applying supabase/migrations/[0-9_]+|Checking table, RLS, policy and privilege invariants|Clean migration replay and invariants passed|Checking concurrent moderation claims|Checking translation cache|Checking moderation lease timestamps|Could not |Expected exactly |Translation cache accepted|A contribution-row lock wait|An expired moderation worker|PASS:)' "${LOG_FILE}" | tail -n 20 || true)"
                 if [[ -n "${SUMMARY}" ]]; then
-                  printf '%s\\n' "${SUMMARY}"
+                  printf '%s\n' "${SUMMARY}"
                 else
                   echo "No approved PostgreSQL harness checkpoint or primary error summary was recorded."
                 fi
               fi
               if [[ "${label}" == "Dad Bod Node regression scripts (scripts/validate-migrations.mjs)" ]]; then
-                SUMMARY="$(grep -E '^VALIDATOR_FAILURE_LOCATION: [A-Za-z]+ scripts/validate-migrations\\.mjs:[0-9]+:[0-9]+' "${LOG_FILE}" | tail -n 1 || true)"
+                SUMMARY="$(grep -E '^VALIDATOR_FAILURE_LOCATION: [A-Za-z]+ scripts/validate-migrations\.mjs:[0-9]+:[0-9]+' "${LOG_FILE}" | tail -n 1 || true)"
                 if [[ -n "${SUMMARY}" ]]; then
-                  printf '%s\\n' "${SUMMARY}"
+                  printf '%s\n' "${SUMMARY}"
                 else
                   echo "Migration validator failed; no safe failure-location marker was emitted."
                 fi
@@ -427,7 +427,7 @@ jobs:
                   }
                 ' "${LOG_FILE}" | head -n 40)"
                 if [[ -n "${SUMMARY}" ]]; then
-                  printf '%s\\n' "${SUMMARY}"
+                  printf '%s\n' "${SUMMARY}"
                 else
                   echo "Deno check failed; no allowlisted TypeScript code/location was available. Raw diagnostics remain withheld."
                 fi
