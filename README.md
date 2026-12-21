@@ -26,9 +26,11 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-journey` | Dad Bod HQ #174 | Full Dad Bod regression suite |
 | `dad-bod-publish` | Dad Bod HQ #181 | Current privacy-first beta candidate (built on PR #177); static publish allowlist, owner-scoped Hevy adapter, PWA/offline, migration validator, disposable PostgreSQL migration tests, exact generated dist allowlist and artifact privacy scan |
 | `dad-bod-integration-candidate` | Dad Bod HQ #194 | Full Node 22 validators/regressions, disposable PostgreSQL 17 migration/concurrency, Deno Edge checks/unit tests, static allowlist build and generated-artifact privacy checks; isolated local Supabase and preview browser are separate targets |
+| `dad-bod-atlas-cp236` | Dad Bod HQ #204 | Full Dad Bod Node/static validators, disposable PostgreSQL 17 migration/concurrency tests, Deno Edge checks/unit tests and static artifact privacy regression for the 2D atlas presentation change |
 | `dad-bod-integration-supabase-local` | Dad Bod HQ #194 | Disposable local Supabase Auth/RLS/Storage/Edge plus authenticated synthetic-owner offline/reconnect and browser acceptance; no hosted credentials or live project |
 | `dad-bod-supabase-local` | Dad Bod HQ #181 | Same isolated local Supabase acceptance for the privacy-first parent branch |
-| `dad-bod-anatomy` | Dad Bod HQ #155 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 bone/provenance/review checks and Chromium browser smoke tests |
+| `dad-bod-anatomy` | Dad Bod HQ #155 | Historical anatomy browser target for the earlier 3D draft |
+| `dad-bod-atlas-cp236-browser` | Dad Bod HQ #204 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 provenance and Chromium anatomy/browser regression against the current 2D atlas PR head |
 | `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API, child API and cloud-config tests; preview/cloud UI and build-config syntax checks; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account task/session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
@@ -50,7 +52,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select the target matching the exact scope: `dad-bod-integration-candidate`, `dad-bod-integration-supabase-local`, `dad-bod-supabase-local`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening`, `dad-bod-master-v23-seed` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select the target matching the exact scope: `dad-bod-integration-candidate`, `dad-bod-atlas-cp236`, `dad-bod-atlas-cp236-browser`, `dad-bod-integration-supabase-local`, `dad-bod-supabase-local`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening`, `dad-bod-master-v23-seed` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -119,6 +121,10 @@ The `dad-bod-ingest-hardening` target fetches only the fixed Dad Bod HQ PR #189 
 
 The `dad-bod-master-v23-seed` target fetches only the fixed Dad Bod HQ PR #192 head and runs the existing full `dad-bod` suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration replay and Deno Edge type/unit tests. This specifically validates the corrected pending programme-preservation migration and exact Master v23 session-order assertions. It is manual-only and does not connect to live Supabase/Render, apply migrations, deploy or merge.
 
+
+### Dad Bod CP-236 atlas browser target
+
+The `dad-bod-atlas-cp236-browser` target fetches only Dad Bod HQ PR #204 and runs the existing `dad-bod-anatomy` suite: source crosswalk, projection diagnostics, provenance checks and Chromium browser smoke/atlas tests. It is distinct from the historical `dad-bod-anatomy` target, which remains pinned to PR #155. This target is manual-only, uses the fixed PR mapping and does not connect to live Supabase/Render, merge or deploy. Browser evidence from this runner does not replace physical Android, screen-reader or owner visual acceptance.
 
 ### Dad Bod combined privacy / Edge / Hevy integration candidate
 
