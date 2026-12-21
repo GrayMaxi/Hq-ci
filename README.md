@@ -30,7 +30,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `dad-bod-integration-supabase-local` | Dad Bod HQ #194 | Disposable local Supabase Auth/RLS/Storage/Edge plus authenticated synthetic-owner offline/reconnect and browser acceptance; no hosted credentials or live project |
 | `dad-bod-supabase-local` | Dad Bod HQ #181 | Same isolated local Supabase acceptance for the privacy-first parent branch |
 | `dad-bod-anatomy` | Dad Bod HQ #155 | Historical anatomy browser target for the earlier 3D draft |
-| `dad-bod-atlas-cp236-browser` | Dad Bod HQ #204 | Atlas source crosswalk, schematic/target coverage, projection diagnostics, CP3 provenance and Chromium anatomy/browser regression against the current 2D atlas PR head |
+| `dad-bod-atlas-cp236-browser` | Dad Bod HQ #204 | CP-236-specific schematic/source validators, exposure-state regression and Chromium checks for all 52 regions, Hammered Steel no-data state, Red Hot helper state, front/back controls, mobile width and Enter/Space activation |
 | `home-hq-cloud-foundation` | Home HQ #31 | Node 22 async-store, parent API, child API and cloud-config tests; preview/cloud UI and build-config syntax checks; all Edge Function type checks/unit tests; isolated PostgreSQL earning, parent CRUD/ACL and child-account task/session/credential tests |
 | `dad-bod-hq` | Dad Bod HQ #166 | Historical full-suite target |
 | `dad-bod-docs` | Dad Bod HQ #162 | Historical full-suite target |
@@ -124,7 +124,7 @@ The `dad-bod-master-v23-seed` target fetches only the fixed Dad Bod HQ PR #192 h
 
 ### Dad Bod CP-236 atlas browser target
 
-The `dad-bod-atlas-cp236-browser` target fetches only Dad Bod HQ PR #204 and runs the existing `dad-bod-anatomy` suite: source crosswalk, projection diagnostics, provenance checks and Chromium browser smoke/atlas tests. It is distinct from the historical `dad-bod-anatomy` target, which remains pinned to PR #155. This target is manual-only, uses the fixed PR mapping and does not connect to live Supabase/Render, merge or deploy. Browser evidence from this runner does not replace physical Android, screen-reader or owner visual acceptance.
+The `dad-bod-atlas-cp236-browser` target fetches only Dad Bod HQ PR #204. It runs the CP-236 schematic coverage/source crosswalk/movement-map validators, the synthetic exposure-state regression and a dedicated Chromium browser test for 52-region rendering, neutral Hammered Steel with no records, Red Hot helper state, front/back view controls, 390px viewport fit and Enter/Space activation. It does not reuse the historical anatomy suite, which remains pinned to PR #155 and its separate 3D/CP3 artefacts. This target is manual-only, uses a fixed PR mapping and does not connect to live Supabase/Render, merge or deploy. Browser evidence from this runner does not replace physical Android, screen-reader or owner visual acceptance.
 
 ### Dad Bod combined privacy / Edge / Hevy integration candidate
 
