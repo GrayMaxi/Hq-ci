@@ -22,6 +22,7 @@ on:
           - dad-bod-master-v23-seed
           - dad-bod-integration-candidate
           - dad-bod-atlas-cp236
+          - dad-bod-atlas-cp236-browser
           - dad-bod-journey
           - dad-bod-publish
           - dad-bod-supabase-local
@@ -147,6 +148,11 @@ jobs:
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="204"
               SUITE="dad-bod"
+              ;;
+            dad-bod-atlas-cp236-browser)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="204"
+              SUITE="dad-bod-anatomy"
               ;;
             dad-bod-translation-cache-cp203)
               REPOSITORY="GrayMaxi/dad-bod-hq"
