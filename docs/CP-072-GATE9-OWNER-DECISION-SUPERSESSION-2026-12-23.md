@@ -1,0 +1,24 @@
+# CP-072 — 23 December 2026 — Owner decision supersession: Gate 9 ephemeral tunnel rejected
+
+**Status: REJECTED AS THE ACTIVE ACCEPTANCE METHOD / DO NOT DISPATCH.**
+
+This record supersedes the CP-071 owner execution sequence and any instruction to manually dispatch the 12-minute ephemeral HTTPS workflow for Gate 9. CP-071 remains preserved as historical implementation evidence only. Its existence, merged workflow, successful local checks or ability to dispatch do not constitute owner approval.
+
+## Binding owner decision (22 December 2026)
+The owner rejected the 12-minute temporary Cloudflare/Supabase/Mailpit tunnel method. The approved outcome is a stable private beta using genuine logins for the owner and daughter, persistent use over several days, and checks for account separation and persistence. No artificial expiry. Complete independent prelaunch work first. Keep public launch approval separate and owner-controlled. Junior-account product capability remains post-launch.
+
+## Required handling
+- Do not dispatch, recommend or present CP-071's ephemeral tunnel/runbook as the active Gate 9 path.
+- Do not revive a temporary-tunnel variant under another name.
+- Do not use the public signed-out-only preview for personal credentials or data.
+- Prepare a compliant zero-cost private-beta environment within existing project boundaries; no third Supabase project, paid service, production/hosted mutation, or credentials in chat.
+- If no compliant environment is available, record the exact blocker and continue independent work. Do not fall back to CP-071.
+- Record exact candidate SHA, environment, multi-day test dates, persistence, sign-in/out, account separation and defects. Gate 9 remains PARTIAL until the agreed acceptance is completed and evidenced.
+- This record does not authorise merge, deployment, hosted Supabase/Auth/migration changes, production cutover or public launch.
+
+## Governance correction
+The failure was decision reconciliation: an implemented workflow was treated as an active approved method despite a later explicit owner rejection. All Hq-ci execution records and workflow instructions must apply the project decision-precedence protocol: latest explicit owner decision/prohibition first; approved specifications/governance second; decision register third; execution register/checkpoint fourth; implementation/workflow/runbook last. Workflow existence is not approval. Search negative decisions and deferred scope. Preserve historical records, mark superseded methods clearly, and read back all changed records before claiming completion.
+
+## Source links
+- [CP-071 historical implementation](CP-071-GATE9-EPHEMERAL-HTTPS-HARNESS-2026-12-22.md)
+- [Dad Bod HQ CP-095 decision-integrity protocol](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-095-DECISION-INTEGRITY-AND-EXECUTION-CONTROL-2026-12-23.md)
