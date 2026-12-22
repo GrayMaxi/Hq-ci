@@ -1,3 +1,3 @@
-dad-bod-integration-pwa-local
-021a28c7bcdc0c8afcf8e6d9619d266ac2fa3e44
-request=CP-064-retry-2026-12-22
+dad-bod-integration-supabase-local
+83bef2680e34573addacb7aa7c3d4642800d2ced
+request=CP-065-2026-12-22
