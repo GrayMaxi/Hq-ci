@@ -328,12 +328,18 @@ jobs:
           echo "CHECKPOINT: local Supabase harness syntax checks starting" >>"${LOG_FILE}"
           node --check scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
           node --check scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
+          node --check scripts/supabase-local-proxy.mjs >>"${LOG_FILE}" 2>&1
+          node --check scripts/test-supabase-proxy.mjs >>"${LOG_FILE}" 2>&1
           echo "CHECKPOINT: local Supabase harness syntax checks passed" >>"${LOG_FILE}"
           echo "CHECKPOINT: local Supabase dependencies installing" >>"${LOG_FILE}"
           npm install --no-save --package-lock=false supabase@3.6.0 playwright@1.56.1 >>"${LOG_FILE}" 2>&1
           echo "CHECKPOINT: local Supabase dependencies installed" >>"${LOG_FILE}"
           npx --no-install playwright install --with-deps chromium >>"${LOG_FILE}" 2>&1
           npx --no-install supabase --version >>"${LOG_FILE}" 2>&1
+
+          echo "CHECKPOINT: origin-locked Supabase proxy functional tests starting" >>"${LOG_FILE}"
+          node scripts/test-supabase-proxy.mjs >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: origin-locked Supabase proxy functional tests passed" >>"${LOG_FILE}"
 
           # This is a disposable, local-only stack. No project link, access token,
           # hosted URL, production key or live database credential is provided.
