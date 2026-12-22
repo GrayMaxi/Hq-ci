@@ -104,9 +104,9 @@ jobs:
             fi
             TARGET="${REQUESTED_TARGET}"
             case "${TARGET}" in
-              dad-bod-integration-candidate|dad-bod-integration-pwa-local|dad-bod-integration-supabase-local|dad-bod-integration-publish|dad-bod-integration-publish-rollback) ;;
+              dad-bod-integration-candidate|dad-bod-integration-pwa-local|dad-bod-integration-supabase-local|dad-bod-integration-publish|dad-bod-integration-publish-rollback|home-hq-cloud-foundation) ;;
               *)
-                echo "Push-triggered requests are restricted to the approved PR #194 validation suites." >&2
+                echo "Push-triggered requests are restricted to the approved exact-SHA Dad Bod suites and Home HQ cloud-foundation suite." >&2
                 exit 1
                 ;;
             esac
