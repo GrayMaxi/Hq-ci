@@ -22,3 +22,7 @@ The failure was decision reconciliation: an implemented workflow was treated as 
 ## Source links
 - [CP-071 historical implementation](CP-071-GATE9-EPHEMERAL-HTTPS-HARNESS-2026-12-22.md)
 - [Dad Bod HQ CP-095 decision-integrity protocol](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-095-DECISION-INTEGRITY-AND-EXECUTION-CONTROL-2026-12-23.md)
+
+
+## CP-073 supersession — 23 December 2026
+The earlier owner-and-daughter acceptance wording in this file is superseded only as to daughter participation and physical-device timing. Current owner direction: complete independent technical pre-launch without daughter/junior accounts or two-phone testing; first controlled private-beta/launch acceptance is adult-owner-only; physical-device/two-phone testing occurs in that launch phase; guardian-linked junior accounts and the daughter's real acceptance remain post-launch. Preserve the junior product requirement, do not create a child account or falsify age under current provider policy, and do not dispatch CP-071. Public release remains separately owner-approved. See Dad Bod HQ [CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md) and Hq-ci [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md).
