@@ -1,3 +1,3 @@
-home-hq-cloud-foundation
-7cbbed47c82bdf43e73b7662400a1ffe8b187bd4
-request=CP-HOME-HQ-FOUNDATION-EXACT-HEAD-2026-12-22
+dad-bod-integration-candidate
+868ffb19a516e1cba6d09f64aad9d72cd3710b1a
+request=CP-080-offline-fallback-scope-fix-core-2026-12-22
