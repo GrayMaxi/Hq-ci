@@ -237,7 +237,7 @@ The helper workflow currently has nine fixed manual targets:
 
 ## 23 December 2026 — Gate 9 owner decision supersession (CP-072)
 - **CP-071 ephemeral HTTPS / 12-minute Cloudflare Quick Tunnel method: REJECTED / SUPERSEDED / DO NOT DISPATCH.** CP-071 is historical implementation evidence only. Its workflow may remain technically present, but must not be recommended, dispatched or used as Gate 9.
-- Owner's 22 December decision: complete independent prelaunch work, then prepare a stable zero-cost private beta using genuine owner-and-daughter logins over multiple days. Verify persistence, sign-in/out and account separation. No artificial expiry. Public launch approval remains separate and owner-controlled. Junior-account product capability remains post-launch.
+- Historical CP-072 wording (superseded by CP-073): owner-and-daughter multi-day acceptance. Current owner decision: independent technical pre-launch is adult-only and does not require physical-device/two-phone acceptance; adult owner acceptance occurs in controlled private-beta/launch phase; junior accounts and the daughter's real acceptance remain post-launch. Public release approval remains separate and owner-controlled.
 - Do not use the public signed-out-only preview for personal credentials/data. No third Supabase project, paid service, production/hosted mutation or credentials in chat. If a compliant environment cannot be prepared within existing boundaries, record the exact blocker; do not fall back to CP-071.
 - Gate 9 remains PARTIAL until the agreed private-beta acceptance is completed and evidenced. No Gate 9 pass, production change or release approval is claimed.
 - Governance cause: implementation/workflow availability was incorrectly treated as current approval despite a later explicit owner rejection. Apply CP-072 and Dad Bod HQ CP-095 decision precedence to all Hq-ci tasks. Search negative decisions/deferred scope; workflow existence is not approval; preserve history and mark superseded instructions; read back records before closeout.
@@ -246,3 +246,11 @@ The helper workflow currently has nine fixed manual targets:
 
 ## CP-073 supersession — 23 December 2026
 The earlier owner-and-daughter acceptance wording in this file is superseded only as to daughter participation and physical-device timing. Current owner direction: complete independent technical pre-launch without daughter/junior accounts or two-phone testing; first controlled private-beta/launch acceptance is adult-owner-only; physical-device/two-phone testing occurs in that launch phase; guardian-linked junior accounts and the daughter's real acceptance remain post-launch. Preserve the junior product requirement, do not create a child account or falsify age under current provider policy, and do not dispatch CP-071. Public release remains separately owner-approved. See Dad Bod HQ [CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md) and Hq-ci [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md).
+
+
+## CP-073 — 23 December 2026 — acceptance phase correction
+- The earlier CP-072 owner-and-daughter acceptance wording is superseded as to daughter participation and device-test timing.
+- Independent technical pre-launch is adult-only; no daughter/junior account or physical two-phone acceptance is required before pre-launch closeout.
+- Adult owner authenticated acceptance and physical-device testing occur in controlled private-beta/launch phase. Guardian-linked junior accounts and daughter's real acceptance remain post-launch.
+- CP-071's 12-minute tunnel remains REJECTED / DO NOT DISPATCH. Do not use the workflow as an active Gate 9 method.
+- Detailed decision: [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md); canonical request audit: [Dad Bod HQ CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md).
