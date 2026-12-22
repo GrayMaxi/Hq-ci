@@ -1,3 +1,3 @@
 dad-bod-integration-supabase-local
-99c69344dc0bb66a0ccab186624f36dc26dcb514
-request=CP-070-2026-12-22-origin-locked-proxy-validation
+da99ade1c73c2e026d4c5434b29eeb967672669e
+request=CP-071-2026-12-22-proxy-encoded-path-hardening
