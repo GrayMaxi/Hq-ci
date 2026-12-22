@@ -939,17 +939,28 @@ jobs:
           PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_parent_records
           PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_child_accounts
           PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_snapshot
-          if bash scripts/ci/validate-edge-functions.sh >"${LOG_FILE}" 2>&1 && \
-             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1 && \
-             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1 && \
-             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1 && \
-             bash -n scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1 && \
-             DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh >>"${LOG_FILE}" 2>&1; then
-            echo "PASS: Home HQ Edge Function checks, PostgreSQL earning, parent records, child accounts and consistent household snapshot suites."
-          else
-            echo "FAIL: Home HQ cloud foundation validation. Detailed output withheld."
-            exit 1
-          fi
+          run_check() {
+            local label="$1"
+            shift
+            : > "${LOG_FILE}"
+            if "$@" >>"${LOG_FILE}" 2>&1; then
+              echo "PASS: ${label}"
+            else
+              local status=$?
+              echo "FAIL: ${label} (exit ${status})"
+              grep -E '^(PASS:|CHECKPOINT:|FAIL:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
+                | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
+                | tail -n 20 || true
+              exit "${status}"
+            fi
+          }
+          run_check "Deno Edge Function lint, type-check and tests" bash scripts/ci/validate-edge-functions.sh
+          run_check "PostgreSQL 17 earning transaction tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh
+          run_check "PostgreSQL 17 parent record command tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh
+          run_check "PostgreSQL 17 child account tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh
+          run_check "Household snapshot shell syntax" bash -n scripts/ci/validate-household-snapshot.sh
+          run_check "PostgreSQL 17 household snapshot tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh
+          echo "PASS: Home HQ Edge Function, earning, parent record, child account and household snapshot suites."
 
       - name: Prepare Home HQ child access validation runtime
         if: steps.source.outputs.suite == 'home-hq-child-access'
