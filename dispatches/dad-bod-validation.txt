@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
 52cfc45cd2611465dcb7ad5a8c3715154cb69897
-request=CP-HOME-HQ-DENO-LINT-FIX-2026-12-22
+request=CP-084-home-hq-deno-lint-regression-fixes-exact-head-2026-12-22
