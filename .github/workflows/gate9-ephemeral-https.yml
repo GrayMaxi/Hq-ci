@@ -120,9 +120,9 @@ jobs:
           node --check scripts/test-supabase-proxy.mjs
           node --check scripts/test-supabase-local.mjs
           node --check scripts/test-supabase-local-contract.mjs
-          node --check scripts/gate9-ephemeral-https.mjs
-          node --check scripts/test-gate9-ephemeral-https.mjs
-          DAD_BOD_SOURCE_DIR="${WORK_DIR}" node scripts/test-gate9-ephemeral-https.mjs
+          node --check "${GITHUB_WORKSPACE}/scripts/gate9-ephemeral-https.mjs"
+          node --check "${GITHUB_WORKSPACE}/scripts/test-gate9-ephemeral-https.mjs"
+          DAD_BOD_SOURCE_DIR="${WORK_DIR}" node "${GITHUB_WORKSPACE}/scripts/test-gate9-ephemeral-https.mjs"
           npm install --no-save --package-lock=false supabase@3.6.0
           npx --no-install supabase --version
           node scripts/test-supabase-proxy.mjs
@@ -178,7 +178,8 @@ jobs:
           SUPABASE_LOCAL_URL="${API_URL}" \
           SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
           SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
-            node scripts/gate9-ephemeral-https.mjs >"${APP_LOG}" 2>&1 &
+          WORK_DIR="${WORK_DIR}" \
+            node "${GITHUB_WORKSPACE}/scripts/gate9-ephemeral-https.mjs" >"${APP_LOG}" 2>&1 &
           APP_PID=$!
           unset SERVICE_ROLE_KEY
 
