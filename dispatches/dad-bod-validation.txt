@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
 9f5b6ae883f5400a0e74db6a1840816b24626a06
-request=CP-084-explicit-auth-context-union-types-exact-head-2026-12-22
+request=CP-HOME-HQ-PARENT-CONTEXT-RETURN-TYPE-FIX-2026-12-22
