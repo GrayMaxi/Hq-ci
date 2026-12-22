@@ -135,11 +135,9 @@ The `dad-bod-integration-candidate` target fetches only the fixed Dad Bod HQ PR 
 
 The separate `Gate 9 ephemeral HTTPS two-device acceptance` workflow is retained for historical evidence only. It is REJECTED / DO NOT DISPATCH and must not be used as an active test path. It uses the existing read-only `PRIVATE_REPO_READ_TOKEN` and the owner-configured `GATE9_ALLOWED_EMAIL` Actions secret. Never paste either secret into chat, workflow inputs, commits or logs.
 
-This workflow is now merged to `main`. The owner can start it from **Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow**; it is manual-only and the merge does not start a run. It starts a disposable local Supabase stack, reruns the local proxy/Auth/RLS/Storage/Edge checks, builds the static allowlist artifact, seeds only two synthetic Auth users, and opens two distinct Cloudflare Quick Tunnels protected by the email one-time-PIN gate: one for the app/API and one for the local Mailpit inbox.
+This workflow is merged but is retained for historical evidence only. **Do not dispatch it.** The owner rejected the 12-minute tunnel method (CP-071/CP-072). CP-073 further supersedes the daughter/two-phone acceptance timing: technical pre-launch is adult-only and does not require physical-device acceptance; adult owner acceptance occurs in the controlled private-beta/launch phase; junior accounts and the daughter's real acceptance are post-launch. The historical workflow details below are documentation of what it would do, not operating instructions.
 
-The workflow pins and checksum-verifies cloudflared, exposes only the app/proxy and Mailpit UI, never exposes Postgres/Studio/service-role credentials, and stops both tunnels and the local stack automatically after 12 minutes. The run summary contains the temporary URLs, exact source SHA and synthetic account aliases. The Cloudflare access PIN is separate from the app's six-digit Supabase OTP.
-
-This workflow is only an acceptance harness. It does not touch hosted Supabase, Render, Hevy, personal programme data, production, merge/release state or paid services. Gate 9 remains partial until the owner completes the two-device runbook; Gate 10 remains separately blocked/not approved.
+Historical scope only: the workflow has not been approved for dispatch and must not be used. No Gate 9 completion is claimed from its existence. See CP-073 for current acceptance sequencing.
 
 
 ## CP-073 supersession — 23 December 2026
