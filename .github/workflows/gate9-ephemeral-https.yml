@@ -1,0 +1,246 @@
+name: Gate 9 ephemeral HTTPS two-device acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate9-ephemeral-https-acceptance
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    name: Disposable local Supabase + email-gated HTTPS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Hq-ci harness
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch fixed Dad Bod PR 194 head
+        id: source
+        shell: bash
+        env:
+          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          set +x
+          if [[ -z "${PRIVATE_REPO_READ_TOKEN:-}" ]]; then
+            echo "Required Actions secret PRIVATE_REPO_READ_TOKEN is not configured." >&2
+            exit 1
+          fi
+          WORK_DIR="${RUNNER_TEMP}/gate9-dad-bod-source"
+          mkdir -p "${WORK_DIR}"
+          BASIC_AUTH="$(printf 'x-access-token:%s' "${PRIVATE_REPO_READ_TOKEN}" | base64 -w0)"
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${BASIC_AUTH}"
+          git clone --quiet --no-checkout https://github.com/GrayMaxi/dad-bod-hq.git "${WORK_DIR}"
+          git -C "${WORK_DIR}" fetch --quiet origin refs/pull/194/head
+          SOURCE_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
+          unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_TERMINAL_PROMPT
+          git -C "${WORK_DIR}" checkout --quiet --detach "${SOURCE_SHA}"
+          echo "work_dir=${WORK_DIR}" >> "${GITHUB_OUTPUT}"
+          echo "sha=${SOURCE_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "Fetched fixed Dad Bod PR #194 at ${SOURCE_SHA}."
+
+      - name: Install and verify pinned Cloudflare binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          CLOUDFLARED="${RUNNER_TEMP}/cloudflared"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/cloudflare/cloudflared/releases/download/2026.9.3/cloudflared-linux-amd64 \
+            --output "${CLOUDFLARED}"
+          echo "77e26d8d900e0b8469f416239d14b5f296525fdf79fee6f511ef55609e3fbac2  ${CLOUDFLARED}" | sha256sum --check --status
+          chmod 0755 "${CLOUDFLARED}"
+          VERSION="$("${CLOUDFLARED}" version)"
+          [[ "${VERSION}" == *"2026.9.3"* ]]
+          echo "Verified pinned Cloudflare tunnel binary ${VERSION}."
+
+      - name: Start disposable Supabase and protected test endpoints
+        timeout-minutes: 24
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          GATE9_ALLOWED_EMAIL: ${{ secrets.GATE9_ALLOWED_EMAIL }}
+        run: |
+          set -euo pipefail
+          set +x
+          if [[ -z "${GATE9_ALLOWED_EMAIL:-}" ]]; then
+            echo "Required Actions secret GATE9_ALLOWED_EMAIL is not configured." >&2
+            exit 1
+          fi
+
+          LOG_FILE="${RUNNER_TEMP}/gate9-local-supabase.log"
+          EDGE_LOG="${RUNNER_TEMP}/gate9-edge-runtime.log"
+          EDGE_ENV="${RUNNER_TEMP}/gate9-edge-runtime.env"
+          APP_LOG="${RUNNER_TEMP}/gate9-app-server.log"
+          APP_TUNNEL_LOG="${RUNNER_TEMP}/gate9-app-tunnel.log"
+          MAIL_TUNNEL_LOG="${RUNNER_TEMP}/gate9-mailpit-tunnel.log"
+          EDGE_PID=""
+          APP_PID=""
+          APP_TUNNEL_PID=""
+          MAIL_TUNNEL_PID=""
+          cleanup() {
+            local status=$?
+            for pid in "${APP_TUNNEL_PID}" "${MAIL_TUNNEL_PID}" "${APP_PID}" "${EDGE_PID}"; do
+              if [[ -n "${pid}" ]]; then kill "${pid}" 2>/dev/null || true; fi
+            done
+            if [[ -n "${WORK_DIR:-}" ]]; then
+              (cd "${WORK_DIR}" && npx --no-install supabase stop --no-backup >/dev/null 2>&1) || true
+            fi
+            rm -f "${LOG_FILE}" "${EDGE_LOG}" "${EDGE_ENV}" "${APP_LOG}" "${APP_TUNNEL_LOG}" "${MAIL_TUNNEL_LOG}"
+            rm -rf -- "${WORK_DIR:-}"
+            if [[ "${status}" -eq 0 ]]; then
+              echo "CLEANUP: temporary tunnels, app/proxy, Edge runtime and local Supabase stopped."
+            else
+              echo "CLEANUP: disposable services stopped after failed/incomplete run."
+            fi
+            return "${status}"
+          }
+          trap cleanup EXIT
+
+          cd "${WORK_DIR}"
+          node --check scripts/supabase-local-proxy.mjs
+          node --check scripts/test-supabase-proxy.mjs
+          node --check scripts/test-supabase-local.mjs
+          node --check scripts/test-supabase-local-contract.mjs
+          node --check scripts/gate9-ephemeral-https.mjs
+          npm install --no-save --package-lock=false supabase@3.6.0
+          npx --no-install supabase --version
+          node scripts/test-supabase-proxy.mjs
+
+          export SUPABASE_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
+          npx --no-install supabase start -x studio,imgproxy,analytics >"${LOG_FILE}" 2>&1
+          npx --no-install supabase db reset --local --no-seed >>"${LOG_FILE}" 2>&1
+          STATUS="$(npx --no-install supabase status -o env)"
+          value_for() {
+            local key="$1"
+            printf '%s\n' "${STATUS}" | sed -n "s/^${key}=//p" | head -n 1 | tr -d '"'
+          }
+          API_URL="$(value_for API_URL)"
+          ANON_KEY="$(value_for ANON_KEY)"
+          SERVICE_ROLE_KEY="$(value_for SERVICE_ROLE_KEY)"
+          if [[ -z "${ANON_KEY}" ]]; then ANON_KEY="$(value_for PUBLISHABLE_KEY)"; fi
+          if [[ -z "${SERVICE_ROLE_KEY}" ]]; then SERVICE_ROLE_KEY="$(value_for SECRET_KEY)"; fi
+          if [[ "${API_URL}" != http://127.0.0.1:* && "${API_URL}" != http://localhost:* ]] || [[ -z "${ANON_KEY}" || -z "${SERVICE_ROLE_KEY}" ]]; then
+            echo "Disposable Supabase did not return loopback API URL and local API keys." >&2
+            exit 1
+          fi
+
+          {
+            printf 'SUPABASE_URL=http://kong:8000\n'
+            printf 'SUPABASE_ANON_KEY=%s\n' "${ANON_KEY}"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "${SERVICE_ROLE_KEY}"
+          } > "${EDGE_ENV}"
+          chmod 0600 "${EDGE_ENV}"
+          npx --no-install supabase functions serve --env-file "${EDGE_ENV}" >"${EDGE_LOG}" 2>&1 &
+          EDGE_PID=$!
+          READY=0
+          for attempt in {1..60}; do
+            code="$(curl --silent --max-time 3 --output /dev/null --write-out '%{http_code}' \
+              -X POST "${API_URL}/functions/v1/ingest-source-events" \
+              -H "apikey: ${ANON_KEY}" -H 'content-type: application/json' --data '{}' || true)"
+            if [[ "${code}" == "401" || "${code}" == "403" ]]; then READY=1; break; fi
+            sleep 2
+          done
+          if [[ "${READY}" != "1" ]]; then
+            echo "Local Edge Function gateway did not become ready." >&2
+            exit 1
+          fi
+
+          SUPABASE_LOCAL_URL="${API_URL}" \
+          SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
+            node scripts/test-supabase-local.mjs >"${LOG_FILE}" 2>&1
+          echo "PASS: local Supabase Auth, RLS, Storage and Edge authorization checks."
+
+          bash scripts/build-static-site.sh >"${LOG_FILE}" 2>&1
+          echo "PASS: static allowlist build."
+
+          SUPABASE_LOCAL_URL="${API_URL}" \
+          SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
+            node scripts/gate9-ephemeral-https.mjs >"${APP_LOG}" 2>&1 &
+          APP_PID=$!
+          unset SERVICE_ROLE_KEY
+
+          APP_READY=0
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null 2>&1; then APP_READY=1; break; fi
+            sleep 1
+          done
+          if [[ "${APP_READY}" != "1" ]]; then
+            echo "Ephemeral app/proxy server did not become ready." >&2
+            exit 1
+          fi
+          curl --fail --silent http://127.0.0.1:54324/ >/dev/null
+          AUTH_HEALTH="$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4173/supabase/auth/v1/health || true)"
+          if [[ "${AUTH_HEALTH}" != "200" ]]; then
+            echo "Same-origin local Auth proxy health check failed (HTTP ${AUTH_HEALTH})." >&2
+            exit 1
+          fi
+          echo "PASS: same-origin /supabase proxy and Mailpit UI are loopback-ready."
+
+          CLOUDFLARED="${RUNNER_TEMP}/cloudflared"
+          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:4173 --allowed-mail "${GATE9_ALLOWED_EMAIL}" --no-autoupdate >"${APP_TUNNEL_LOG}" 2>&1 &
+          APP_TUNNEL_PID=$!
+          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:54324 --allowed-mail "${GATE9_ALLOWED_EMAIL}" --no-autoupdate >"${MAIL_TUNNEL_LOG}" 2>&1 &
+          MAIL_TUNNEL_PID=$!
+
+          APP_URL=""
+          MAIL_URL=""
+          for attempt in {1..90}; do
+            APP_URL="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "${APP_TUNNEL_LOG}" | head -n 1 || true)"
+            MAIL_URL="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "${MAIL_TUNNEL_LOG}" | head -n 1 || true)"
+            if [[ -n "${APP_URL}" && -n "${MAIL_URL}" ]]; then break; fi
+            if ! kill -0 "${APP_TUNNEL_PID}" 2>/dev/null || ! kill -0 "${MAIL_TUNNEL_PID}" 2>/dev/null; then
+              echo "A protected Quick Tunnel exited before publishing its URL." >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          if [[ -z "${APP_URL}" || -z "${MAIL_URL}" ]]; then
+            echo "Protected Quick Tunnel URLs were not ready within the startup window." >&2
+            exit 1
+          fi
+
+          {
+            echo "## Gate 9 — temporary authenticated HTTPS test"
+            echo
+            echo "- **App/API:** ${APP_URL}"
+            echo "- **Local Auth inbox (Mailpit):** ${MAIL_URL}"
+            echo "- **Dad Bod PR #194 exact source:** [${SOURCE_SHA}](https://github.com/GrayMaxi/dad-bod-hq/commit/${SOURCE_SHA})"
+            echo "- **Synthetic account Alpha:** gate9-alpha@example.test"
+            echo "- **Synthetic account Bravo:** gate9-bravo@example.test"
+            echo
+            echo "Both endpoints require the email one-time-PIN gate for the address held in the private GATE9_ALLOWED_EMAIL Actions secret. App six-digit Supabase OTPs are separate and appear in the gated Mailpit inbox."
+            echo
+            echo "The runner stops both tunnels, app/proxy, Edge runtime and disposable Supabase automatically after 12 minutes. Synthetic accounts only; do not use personal/family accounts or data."
+          } >> "${GITHUB_STEP_SUMMARY}"
+          echo "READY: protected temporary HTTPS endpoints created. URLs are in the run summary; the allow-list value is not logged."
+          sleep 720
+
+      - name: Stop any remaining disposable services
+        if: always()
+        shell: bash
+        env:
+          WORK_DIR: ${{ steps.source.outputs.work_dir }}
+        run: |
+          set +e
+          if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR}" ]]; then
+            (cd "${WORK_DIR}" && npx --no-install supabase stop --no-backup >/dev/null 2>&1)
+          fi
+          rm -rf -- "${WORK_DIR:-}"
