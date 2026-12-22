@@ -4,7 +4,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 
 ## Operating model
 
-- Owner-controlled: the workflow supports (a) manual **Actions → Private HQ PR validation → Run workflow** with a fixed target choice, and (b) an exact-head request-file push on `main` for the three approved PR #194 integration suites. The push trigger listens only to `dispatches/dad-bod-validation.txt`; it validates the full requested SHA and rejects unsupported targets or a moved PR head.
+- Owner-controlled: the existing validation workflow supports (a) manual **Actions → Private HQ PR validation → Run workflow** with a fixed target choice, and (b) an exact-head request-file push on `main` for the three approved PR #194 integration suites. A separate manual-only Gate 9 workflow provisions temporary email-gated HTTPS endpoints for two-device acceptance. The request-file push listens only to `dispatches/dad-bod-validation.txt`; it validates the full requested SHA and rejects unsupported targets or a moved PR head.
 - The workflow accepts a fixed target choice only. It does not accept arbitrary repository names, branches, refs, commands or scripts.
 - A narrowly scoped, read-only `PRIVATE_REPO_READ_TOKEN` fetches the approved private PR head. The credential is removed before validation begins.
 - Tests run on a fresh GitHub-hosted Ubuntu runner with PostgreSQL 17, Node 22 and Deno where required.
@@ -40,7 +40,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `home-hq-no-fines` | Home HQ #11 | Historical no-fines and Theo participation Node regressions |
 | `home-hq-doop-prereq` | Home HQ #12 | Historical Doop daily prerequisite Node regressions |
 
-The workflow has two controlled trigger paths: manual `workflow_dispatch` for fixed targets, and the narrowly scoped exact-head request-file push for three PR #194 integration suites. A target's presence or successful dispatch does not itself prove acceptance; inspect the fetched private PR SHA, selected job, step results and skipped scopes.
+The existing validation workflow has two controlled trigger paths: manual `workflow_dispatch` for fixed targets, and the narrowly scoped exact-head request-file push for three PR #194 integration suites. The separate Gate 9 workflow is manual `workflow_dispatch` only. A target's presence or successful dispatch does not itself prove acceptance; inspect the fetched private PR SHA, selected job, step results and skipped scopes.
 
 ## Why this repository is public
 
@@ -52,7 +52,7 @@ Public runner use is not unlimited: GitHub still applies concurrency, execution-
 
 The owner has configured the fine-grained read-only token as the Actions secret `PRIVATE_REPO_READ_TOKEN`. It is restricted to the two private repositories above with Contents: Read-only. Do not recreate, broaden or paste the token into chat.
 
-To run a current validation, select the target matching the exact scope: `dad-bod-integration-candidate`, `dad-bod-atlas-cp236`, `dad-bod-atlas-cp236-browser`, `dad-bod-integration-supabase-local`, `dad-bod-supabase-local`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening`, `dad-bod-master-v23-seed` or `home-hq-cloud-foundation` from the manual workflow. The workflow remains manual-only.
+To run a current validation, select the target matching the exact scope: `dad-bod-integration-candidate`, `dad-bod-atlas-cp236`, `dad-bod-atlas-cp236-browser`, `dad-bod-integration-supabase-local`, `dad-bod-supabase-local`, `dad-bod-security`, `dad-bod-ingest`, `dad-bod-journey`, `dad-bod-publish`, `dad-bod-anatomy`, `dad-bod-programme-preservation`, `dad-bod-static-publish-rollback`, `dad-bod-privacy-first`, `dad-bod-ingest-hardening`, `dad-bod-master-v23-seed` or `home-hq-cloud-foundation` from the manual workflow. The existing validation workflow remains manual-only.
 
 Historical successful runs:
 - [Dad Bod HQ PR #166 — full validation passed](https://github.com/GrayMaxi/Hq-ci/actions/runs/48278937457).
@@ -129,3 +129,14 @@ The `dad-bod-atlas-cp236-browser` target fetches only Dad Bod HQ PR #204. It run
 ### Dad Bod combined privacy / Edge / Hevy integration candidate
 
 The `dad-bod-integration-candidate` target fetches only the fixed Dad Bod HQ PR #194 head and reuses the existing full `dad-bod` validation suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration/concurrency tests and Deno Edge type/unit tests. The candidate combines the privacy baseline and Master v23 preservation with the Edge hardening migration, bounded streaming ingestion, Hevy source identity validation and rollback-safe static publishing. The target remains manual-only, does not connect to live Supabase or Render, and does not merge or deploy. It has not been dispatched.
+
+
+## Gate 9 ephemeral HTTPS two-device acceptance
+
+The separate `Gate 9 ephemeral HTTPS two-device acceptance` workflow is manual-only and fixed to Dad Bod HQ PR #194. It uses the existing read-only `PRIVATE_REPO_READ_TOKEN` and the owner-configured `GATE9_ALLOWED_EMAIL` Actions secret. Never paste either secret into chat, workflow inputs, commits or logs.
+
+After this workflow is merged to `main`, the owner can start it from **Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow**. It starts a disposable local Supabase stack, reruns the local proxy/Auth/RLS/Storage/Edge checks, builds the static allowlist artifact, seeds only two synthetic Auth users, and opens two distinct Cloudflare Quick Tunnels protected by the email one-time-PIN gate: one for the app/API and one for the local Mailpit inbox.
+
+The workflow pins and checksum-verifies cloudflared, exposes only the app/proxy and Mailpit UI, never exposes Postgres/Studio/service-role credentials, and stops both tunnels and the local stack automatically after 12 minutes. The run summary contains the temporary URLs, exact source SHA and synthetic account aliases. The Cloudflare access PIN is separate from the app's six-digit Supabase OTP.
+
+This workflow is only an acceptance harness. It does not touch hosted Supabase, Render, Hevy, personal programme data, production, merge/release state or paid services. Gate 9 remains partial until the owner completes the two-device runbook; Gate 10 remains separately blocked/not approved.
