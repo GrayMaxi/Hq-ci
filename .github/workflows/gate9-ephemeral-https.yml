@@ -82,6 +82,9 @@ jobs:
             echo "Required Actions secret GATE9_ALLOWED_EMAIL is not configured." >&2
             exit 1
           fi
+          ALLOWED_EMAIL="${GATE9_ALLOWED_EMAIL}"
+          unset GATE9_ALLOWED_EMAIL
+          export -n ALLOWED_EMAIL
 
           LOG_FILE="${RUNNER_TEMP}/gate9-local-supabase.log"
           EDGE_LOG="${RUNNER_TEMP}/gate9-edge-runtime.log"
@@ -197,9 +200,9 @@ jobs:
           echo "PASS: same-origin /supabase proxy and Mailpit UI are loopback-ready."
 
           CLOUDFLARED="${RUNNER_TEMP}/cloudflared"
-          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:4173 --allowed-mail "${GATE9_ALLOWED_EMAIL}" --no-autoupdate >"${APP_TUNNEL_LOG}" 2>&1 &
+          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:4173 --allowed-mail "${ALLOWED_EMAIL}" --no-autoupdate >"${APP_TUNNEL_LOG}" 2>&1 &
           APP_TUNNEL_PID=$!
-          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:54324 --allowed-mail "${GATE9_ALLOWED_EMAIL}" --no-autoupdate >"${MAIL_TUNNEL_LOG}" 2>&1 &
+          "${CLOUDFLARED}" tunnel --url http://127.0.0.1:54324 --allowed-mail "${ALLOWED_EMAIL}" --no-autoupdate >"${MAIL_TUNNEL_LOG}" 2>&1 &
           MAIL_TUNNEL_PID=$!
 
           APP_URL=""
