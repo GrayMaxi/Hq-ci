@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
-a2bac90932401cbd1cd8a1e8490b47ad83370758
-request=CP-HOME-HQ-checkout-diagnostics-and-fixture-scope-2026-12-22
+65d6a80f0d31b06a5256350484781ede71fe3057
+request=CP-HOME-HQ-cross-household-fixture-restored-exact-head-2026-12-22
