@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
 a974bf50820b54f50321ef8749f742462a995293
-request=CP-HOME-HQ-readonly-projection-isolation-validation-2026-12-22
+request=CP-084-read-only-earning-projection-exact-head-2026-12-22
