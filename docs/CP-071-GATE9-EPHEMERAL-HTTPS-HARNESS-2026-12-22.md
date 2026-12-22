@@ -23,7 +23,7 @@
 - Public app configuration receives only the local anon/publishable key. The service-role key is used for local seeding, then removed from the server process environment; it is never written into the app bundle.
 - Creates two distinct Cloudflare Quick Tunnels: app/API on loopback port 4173 and Mailpit UI on loopback port 54324. Both require Cloudflare's email one-time-PIN gate for the address in the private secret.
 - Pins cloudflared 2026.9.3 and verifies the official Linux amd64 release binary SHA-256 before execution.
-- Publishes only the two gated URLs, exact tested SHA and synthetic account aliases in the workflow run summary. No email, Cloudflare PIN, Supabase OTP, token, API key or secret value is logged.
+- The allow-list secret is copied to a non-exported shell variable and removed from the environment before local test processes start; only the cloudflared launch receives it as the required CLI flag. Publishes only the two gated URLs, exact tested SHA and synthetic account aliases in the workflow run summary. No email, Cloudflare PIN, Supabase OTP, token, API key or secret value is logged.
 - Keeps endpoints available for 12 minutes, then stops both tunnels, app/proxy, Edge runtime and disposable Supabase stack. An unconditional cleanup step also runs after failure/cancellation.
 
 ## Validation performed for this implementation
