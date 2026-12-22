@@ -1,3 +1,3 @@
-dad-bod-integration-publish-rollback
-866f4831dd191c534b8ab232e366874175865dd4
-request=CP-084-static-publish-rollback-allowlist-acceptance-2026-12-22
+home-hq-cloud-foundation
+5a6bc3d7bf36945fbd2bba77fb0d5b73451988dc
+request=CP-HOME-HQ-cross-household-ledger-fixture-reuse-2026-12-22
