@@ -1,3 +1,3 @@
-home-hq-cloud-foundation
-d2fb74b7d7112eafde884657959c669c66f8b47c
-request=CP-HOME-HQ-disposable-RLS-baseline-fixture-exact-head-2026-12-22
+dad-bod-integration-candidate
+3efd2c1f0b8eef3975020e2f830dcdb62d917518
+request=CP-087-dad-bod-current-head-full-validation-2026-12-22
