@@ -101,6 +101,13 @@ jobs:
               exit 1
             fi
             TARGET="${REQUESTED_TARGET}"
+            case "${TARGET}" in
+              dad-bod-integration-candidate|dad-bod-integration-pwa-local|dad-bod-integration-supabase-local) ;;
+              *)
+                echo "Push-triggered requests are restricted to the approved PR #194 validation suites." >&2
+                exit 1
+                ;;
+            esac
           fi
 
           case "${TARGET}" in
