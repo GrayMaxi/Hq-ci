@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
-1013074e610438668d488e00d8b8b16732a75f44
-request=CP-HOME-HQ-readonly-projection-assertion-validation-2026-12-22
+5c322688f3cedb37ad36305bce105ee4e37daecf
+request=CP-084-postgres-uuid-failure-context-diagnostic-2026-12-22
