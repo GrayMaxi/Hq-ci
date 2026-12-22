@@ -88,6 +88,21 @@ jobs:
             exit 1
           fi
 
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            REQUEST_FILE="${GITHUB_WORKSPACE}/dispatches/dad-bod-validation.txt"
+            REQUESTED_TARGET="$(sed -n '1p' "${REQUEST_FILE}" | tr -d '\r\n')"
+            REQUESTED_SHA="$(sed -n '2p' "${REQUEST_FILE}" | tr -d '\r\n')"
+            if [[ ! "${REQUESTED_TARGET}" =~ ^[a-z0-9-]+$ ]]; then
+              echo "Dispatch request target must be a lowercase workflow target key." >&2
+              exit 1
+            fi
+            if [[ ! "${REQUESTED_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Dispatch request must contain a full 40-character candidate SHA on its second line." >&2
+              exit 1
+            fi
+            TARGET="${REQUESTED_TARGET}"
+          fi
+
           case "${TARGET}" in
             dad-bod-hq)
               REPOSITORY="GrayMaxi/dad-bod-hq"
@@ -250,23 +265,9 @@ jobs:
           git -C "${WORK_DIR}" fetch --quiet origin "refs/pull/${PR_NUMBER}/head"
           COMMIT_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
 
-          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
-            REQUEST_FILE="${GITHUB_WORKSPACE}/dispatches/dad-bod-validation.txt"
-            REQUESTED_TARGET="$(sed -n '1p' "${REQUEST_FILE}" | tr -d '\r\n')"
-            REQUESTED_SHA="$(sed -n '2p' "${REQUEST_FILE}" | tr -d '\r\n')"
-            if [[ ! "${REQUESTED_TARGET}" =~ ^[a-z0-9-]+$ ]]; then
-              echo "Dispatch request target must be a lowercase workflow target key." >&2
-              exit 1
-            fi
-            if [[ ! "${REQUESTED_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "Dispatch request must contain a full 40-character candidate SHA on its second line." >&2
-              exit 1
-            fi
-            TARGET="${REQUESTED_TARGET}"
-            if [[ "${COMMIT_SHA}" != "${REQUESTED_SHA}" ]]; then
-              echo "PR #194 head changed after the exact-SHA validation request; refusing to test a different candidate." >&2
-              exit 1
-            fi
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${COMMIT_SHA}" != "${REQUESTED_SHA}" ]]; then
+            echo "PR #194 head changed after the exact-SHA validation request; refusing to test a different candidate." >&2
+            exit 1
           fi
 
           unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_TERMINAL_PROMPT
