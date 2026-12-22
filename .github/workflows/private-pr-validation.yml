@@ -280,12 +280,22 @@ jobs:
           export GIT_CONFIG_KEY_0="http.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${BASIC_AUTH}"
 
-          git clone --quiet --no-checkout "https://github.com/${REPOSITORY}.git" "${WORK_DIR}"
-          git -C "${WORK_DIR}" fetch --quiet origin "refs/pull/${PR_NUMBER}/head"
+          CLONE_LOG="${RUNNER_TEMP}/private-source-clone.log"
+          FETCH_LOG="${RUNNER_TEMP}/private-source-fetch.log"
+          if ! git clone --no-checkout "https://github.com/${REPOSITORY}.git" "${WORK_DIR}" 2>"${CLONE_LOG}"; then
+            echo "FAIL: cannot read ${REPOSITORY}; verify PRIVATE_REPO_READ_TOKEN is valid and has Contents: read access. Credential values are never printed."
+            tail -n 8 "${CLONE_LOG}" | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{40,}/[redacted]/g' || true
+            exit 1
+          fi
+          if ! git -C "${WORK_DIR}" fetch origin "refs/pull/${PR_NUMBER}/head" 2>"${FETCH_LOG}"; then
+            echo "FAIL: cannot fetch PR #${PR_NUMBER} from ${REPOSITORY}; verify the private read credential and pull-request ref."
+            tail -n 8 "${FETCH_LOG}" | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{40,}/[redacted]/g' || true
+            exit 1
+          fi
           COMMIT_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
 
           if [[ "${GITHUB_EVENT_NAME}" == "push" && "${COMMIT_SHA}" != "${REQUESTED_SHA}" ]]; then
-            echo "PR #194 head changed after the exact-SHA validation request; refusing to test a different candidate." >&2
+            echo "FAIL: PR #${PR_NUMBER} head is ${COMMIT_SHA}, but the requested exact SHA was ${REQUESTED_SHA}; refusing to test a different candidate."
             exit 1
           fi
 
