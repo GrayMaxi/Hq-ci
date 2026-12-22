@@ -13,7 +13,7 @@ Update `dispatches/dad-bod-validation.txt` on `main` with exactly these first th
 Supported push-triggered targets are deliberately limited to:
 - `dad-bod-integration-candidate` — Node/static validators, owner adapter, disposable PostgreSQL migrations/concurrency, Deno Edge checks, static build and artifact privacy.
 - `dad-bod-integration-pwa-local` — Chromium desktop/mobile PWA acceptance against the generated local static artifact.
-- `dad-bod-integration-supabase-local` — disposable local Supabase Auth, REST/RLS, private Storage, Edge authorization and authenticated two-context browser acceptance.
+- `dad-bod-integration-supabase-local` — disposable local Supabase Auth, REST/RLS, private Storage, Edge authorization and authenticated two-context browser acceptance. The browser app now routes through a same-origin `/supabase` path proxy whose upstream is restricted to the runner's loopback local API.
 
 The workflow checks the fetched PR #194 head against line 2 and fails closed if the candidate moved. It parses the target before mapping it to a suite. Push-triggered requests outside the three approved PR #194 targets are rejected. The normal manual `workflow_dispatch` selector remains available for other fixed targets. The workflow definition, not this README, is authoritative for the current supported target list.
 
