@@ -4,7 +4,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 
 ## Operating model
 
-- Owner-controlled: the existing validation workflow supports (a) manual **Actions → Private HQ PR validation → Run workflow** with a fixed target choice, and (b) an exact-head request-file push on `main` for the three approved PR #194 integration suites. A separate manual-only Gate 9 workflow provisions temporary email-gated HTTPS endpoints for two-device acceptance. The request-file push listens only to `dispatches/dad-bod-validation.txt`; it validates the full requested SHA and rejects unsupported targets or a moved PR head.
+- Owner-controlled: the existing validation workflow supports (a) manual **Actions → Private HQ PR validation → Run workflow** with a fixed target choice, and (b) an exact-head request-file push on `main` for the three approved PR #194 integration suites. A historical Gate 9 workflow for temporary email-gated HTTPS/two-device acceptance exists but is REJECTED / DO NOT DISPATCH (CP-071/CP-072). The request-file push listens only to `dispatches/dad-bod-validation.txt`; it validates the full requested SHA and rejects unsupported targets or a moved PR head.
 - The workflow accepts a fixed target choice only. It does not accept arbitrary repository names, branches, refs, commands or scripts.
 - A narrowly scoped, read-only `PRIVATE_REPO_READ_TOKEN` fetches the approved private PR head. The credential is removed before validation begins.
 - Tests run on a fresh GitHub-hosted Ubuntu runner with PostgreSQL 17, Node 22 and Deno where required.
@@ -131,12 +131,16 @@ The `dad-bod-atlas-cp236-browser` target fetches only Dad Bod HQ PR #204. It run
 The `dad-bod-integration-candidate` target fetches only the fixed Dad Bod HQ PR #194 head and reuses the existing full `dad-bod` validation suite: Node 22 validators/regressions, disposable PostgreSQL 17 migration/concurrency tests and Deno Edge type/unit tests. The candidate combines the privacy baseline and Master v23 preservation with the Edge hardening migration, bounded streaming ingestion, Hevy source identity validation and rollback-safe static publishing. The target remains manual-only, does not connect to live Supabase or Render, and does not merge or deploy. It has not been dispatched.
 
 
-## Gate 9 ephemeral HTTPS two-device acceptance
+## REJECTED historical Gate 9 ephemeral HTTPS two-device workflow — DO NOT DISPATCH
 
-The separate `Gate 9 ephemeral HTTPS two-device acceptance` workflow is manual-only and fixed to Dad Bod HQ PR #194. It uses the existing read-only `PRIVATE_REPO_READ_TOKEN` and the owner-configured `GATE9_ALLOWED_EMAIL` Actions secret. Never paste either secret into chat, workflow inputs, commits or logs.
+The separate `Gate 9 ephemeral HTTPS two-device acceptance` workflow is retained for historical evidence only. It is REJECTED / DO NOT DISPATCH and must not be used as an active test path. It uses the existing read-only `PRIVATE_REPO_READ_TOKEN` and the owner-configured `GATE9_ALLOWED_EMAIL` Actions secret. Never paste either secret into chat, workflow inputs, commits or logs.
 
 This workflow is now merged to `main`. The owner can start it from **Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow**; it is manual-only and the merge does not start a run. It starts a disposable local Supabase stack, reruns the local proxy/Auth/RLS/Storage/Edge checks, builds the static allowlist artifact, seeds only two synthetic Auth users, and opens two distinct Cloudflare Quick Tunnels protected by the email one-time-PIN gate: one for the app/API and one for the local Mailpit inbox.
 
 The workflow pins and checksum-verifies cloudflared, exposes only the app/proxy and Mailpit UI, never exposes Postgres/Studio/service-role credentials, and stops both tunnels and the local stack automatically after 12 minutes. The run summary contains the temporary URLs, exact source SHA and synthetic account aliases. The Cloudflare access PIN is separate from the app's six-digit Supabase OTP.
 
 This workflow is only an acceptance harness. It does not touch hosted Supabase, Render, Hevy, personal programme data, production, merge/release state or paid services. Gate 9 remains partial until the owner completes the two-device runbook; Gate 10 remains separately blocked/not approved.
+
+
+## CP-073 supersession — 23 December 2026
+The earlier owner-and-daughter acceptance wording in this file is superseded only as to daughter participation and physical-device timing. Current owner direction: complete independent technical pre-launch without daughter/junior accounts or two-phone testing; first controlled private-beta/launch acceptance is adult-owner-only; physical-device/two-phone testing occurs in that launch phase; guardian-linked junior accounts and the daughter's real acceptance remain post-launch. Preserve the junior product requirement, do not create a child account or falsify age under current provider policy, and do not dispatch CP-071. Public release remains separately owner-approved. See Dad Bod HQ [CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md) and Hq-ci [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md).
