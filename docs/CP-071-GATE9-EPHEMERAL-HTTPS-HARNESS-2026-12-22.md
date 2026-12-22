@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED / MERGED TO MAIN / NOT YET EXECUTED.** The owner confirmed that the GATE9_ALLOWED_EMAIL Actions secret is configured in GrayMaxi/Hq-ci. The secret value is not read, copied, printed or committed.
+**IMPLEMENTED / MERGED TO MAIN / FIRST HOSTED RUN FAILED / PATH FIX COMMITTED / RETEST PENDING.** The owner confirmed that the GATE9_ALLOWED_EMAIL Actions secret is configured in GrayMaxi/Hq-ci. The secret value is not read, copied, printed or committed.
 
 ## Source and prior evidence
 
@@ -26,17 +26,24 @@
 - The allow-list secret is copied to a non-exported shell variable and removed from the environment before local test processes start; only the cloudflared launch receives it as the required CLI flag. Publishes only the two gated URLs, exact tested SHA and synthetic account aliases in the workflow run summary. No email, Cloudflare PIN, Supabase OTP, token, API key or secret value is logged.
 - Keeps endpoints available for 12 minutes, then stops both tunnels, app/proxy, Edge runtime and disposable Supabase stack. An unconditional cleanup step also runs after failure/cancellation.
 
+## First hosted attempt and corrective change
+
+- Run #1 was a genuine manual `workflow_dispatch`, confirming the owner successfully started the intended workflow and the `GATE9_ALLOWED_EMAIL` secret was present (the value remains private).
+- Failure cause from the hosted job log: `MODULE_NOT_FOUND` for `/home/runner/work/_temp/gate9-dad-bod-source/scripts/gate9-ephemeral-https.mjs`. The harness scripts were checked/invoked relative to the private Dad Bod checkout instead of the Hq-ci workspace checkout.
+- Corrective commit `aea6e6f2157c285c17ad1c0ce902322553b7d9b0` changes workflow references to `${GITHUB_WORKSPACE}/scripts/...`; the app helper receives `WORK_DIR` pointing at the fixed Dad Bod source checkout. Static read-back confirms fixed PR #194, manual-only trigger and `contents: read` permissions remain intact.
+- The connected GitHub tools provide run inspection and rerun but no `workflow_dispatch` action. Rerunning Run #1 would reuse its original workflow revision, so a new manual dispatch is needed to test the fix.
+
 ## Validation performed for this implementation
 
 - node --check passed for scripts/gate9-ephemeral-https.mjs.
 - bash -n passed for every shell run block in the new workflow.
 - YAML parsing succeeded; workflow has only workflow_dispatch and contents: read permissions.
 - A committed fake-API regression test (scripts/test-gate9-ephemeral-https.mjs) verifies two synthetic account seed requests, app configuration with anon key only, successful same-origin proxy forwarding, and rejection of non-allowlisted API roots, symlinks, encoded traversal and static write methods. The workflow runs this test before starting Supabase. No external tunnel or hosted service is contacted by this test.
-- The harness PR #27 was squash-merged to `main` on 22 December 2026 as commit `986f732383029c94c41fa2a69983e84ae2ecf9ae`. The workflow itself has not run: no push-triggered run was created by the merge, and this connected GitHub integration exposes no workflow-dispatch action. The owner must start the manual-only workflow from Actions. Runner execution, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending.
+- The harness PR #27 was squash-merged to `main` on 22 December 2026 as commit `986f732383029c94c41fa2a69983e84ae2ecf9ae`. The owner successfully manually dispatched run [#1](https://github.com/GrayMaxi/Hq-ci/actions/runs/51053996384). The runner fetched Dad Bod PR #194 at `5425b987f8557596e2ba5d71d4d00d758060c830` and verified the pinned cloudflared binary. The hosted run then failed before local Supabase startup because it attempted to load Gate 9 helper scripts from the Dad Bod checkout, although those helpers live in Hq-ci. Cleanup completed and no tunnel URLs were created. Corrected script paths were committed to `main` as `aea6e6f2157c285c17ad1c0ce902322553b7d9b0`; the workflow now runs harness scripts from `${GITHUB_WORKSPACE}` while retaining the Dad Bod checkout as `WORK_DIR`. A fresh manual dispatch is required to test this correction. Runner/local Supabase checks, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending.
 
 ## Owner execution sequence — workflow is now merged
 
-1. Open Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow on main. (Manual dispatch is required; the merge does not trigger it.)
+1. Open Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow on main again, to test corrective commit `aea6e6f`. (A new manual dispatch is required; rerunning Run #1 would use the old workflow revision.)
 2. Wait for the run summary. It contains the app URL, Mailpit URL, exact Dad Bod source SHA and two synthetic account aliases.
 3. On each of two physical devices, complete the Cloudflare email-PIN gate for both endpoints. This Cloudflare PIN is separate from the app's six-digit Supabase OTP.
 4. Use Alpha on Device A and Bravo on Device B. Retrieve the corresponding app OTP from the gated Mailpit UI and complete sign-in.
