@@ -1,0 +1,59 @@
+# CP-071 — 22 December 2026 — Gate 9 ephemeral HTTPS harness implementation
+
+## Status
+
+**IMPLEMENTED IN A REVIEW BRANCH / NOT YET MERGED / NOT YET EXECUTED.** The owner confirmed that the GATE9_ALLOWED_EMAIL Actions secret is configured in GrayMaxi/Hq-ci. The secret value is not read, copied, printed or committed.
+
+## Source and prior evidence
+
+- Dad Bod HQ PR #194 current source head at implementation: 5425b987f8557596e2ba5d71d4d00d758060c830.
+- Hq-ci Run #75 passed origin-locked proxy functional tests and isolated local Supabase Auth/RLS/Storage/Edge plus authenticated synthetic browser acceptance at exact source da99ade1c73c2e026d4c5434b29eeb967672669e.
+- Live compare from Run #75's tested SHA to current PR #194 head: 23 commits ahead / 0 behind; every changed path is documentation-only. Tested app, test, migration and workflow source is unchanged.
+- This is a separate final Gate 9 HTTPS/physical-device stage. It does not repeat or replace the signed-out Android PWA shell test or Run #75 synthetic local-browser test.
+
+## Implemented workflow design
+
+- New manual-only workflow: .github/workflows/gate9-ephemeral-https.yml.
+- Fixed source: private Dad Bod HQ PR #194; no user-selectable repository, branch, ref, script or command.
+- Requires existing read-only PRIVATE_REPO_READ_TOKEN plus owner-only GATE9_ALLOWED_EMAIL Actions secret.
+- Uses a standard GitHub-hosted Ubuntu runner and disposable local Supabase only.
+- Re-runs local proxy functional tests and local Supabase Auth/RLS/Storage/Edge checks before exposing any endpoint.
+- Builds the approved static artifact and serves it through the existing origin-locked /supabase proxy. Proxy upstream is validated as loopback HTTP only.
+- Seeds only two synthetic, confirmed local Auth identities: gate9-alpha@example.test and gate9-bravo@example.test.
+- Public app configuration receives only the local anon/publishable key. The service-role key is used for local seeding, then removed from the server process environment; it is never written into the app bundle.
+- Creates two distinct Cloudflare Quick Tunnels: app/API on loopback port 4173 and Mailpit UI on loopback port 54324. Both require Cloudflare's email one-time-PIN gate for the address in the private secret.
+- Pins cloudflared 2026.9.3 and verifies the official Linux amd64 release binary SHA-256 before execution.
+- Publishes only the two gated URLs, exact tested SHA and synthetic account aliases in the workflow run summary. No email, Cloudflare PIN, Supabase OTP, token, API key or secret value is logged.
+- Keeps endpoints available for 12 minutes, then stops both tunnels, app/proxy, Edge runtime and disposable Supabase stack. An unconditional cleanup step also runs after failure/cancellation.
+
+## Validation performed for this implementation
+
+- node --check passed for scripts/gate9-ephemeral-https.mjs.
+- bash -n passed for every shell run block in the new workflow.
+- YAML parsing succeeded; workflow has only workflow_dispatch and contents: read permissions.
+- A local fake-API integration test verified two synthetic account seed requests, app configuration with anon key only, successful same-origin proxy forwarding and rejection of a non-allowlisted API root. No external tunnel or hosted service was contacted.
+- The GitHub Actions workflow itself has not run. Runner execution, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending until the review branch is merged and the owner manually starts the workflow.
+
+## Owner execution sequence after merge
+
+1. Open Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow on main.
+2. Wait for the run summary. It contains the app URL, Mailpit URL, exact Dad Bod source SHA and two synthetic account aliases.
+3. On each of two physical devices, complete the Cloudflare email-PIN gate for both endpoints. This Cloudflare PIN is separate from the app's six-digit Supabase OTP.
+4. Use Alpha on Device A and Bravo on Device B. Retrieve the corresponding app OTP from the gated Mailpit UI and complete sign-in.
+5. Follow the existing GATE9-EPHEMERAL-HTTPS-TWO-DEVICE-ACCEPTANCE-RUNBOOK.md for account isolation, reload, sign-out/sign-in, offline/reconnect and backup ownership checks.
+6. Record only redacted observations and device/browser versions. Do not capture emails, PINs, OTPs, keys or tokens.
+7. Confirm automatic cleanup in the workflow log. Remove GATE9_ALLOWED_EMAIL after acceptance.
+
+## Boundaries and release status
+
+- No Dad Bod application source, personal programme/prescription, Hevy records, hosted Supabase project, Render service, production deployment, Home HQ or Universal Kit changed.
+- No third Supabase project, paid service, persistent tunnel, Cloudflare account/domain or public unauthenticated endpoint is introduced.
+- Gate 9 remains **PARTIAL** until the owner completes and records the physical two-device authenticated test.
+- Gate 10 remains **NOT APPROVED / BLOCKED**. This harness does not authorise merge, deployment, production cutover, hosted Auth changes or release.
+
+## References
+
+- [Cloudflare Quick Tunnels and email access gate](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+- [cloudflared 2026.9.3 official release](https://github.com/cloudflare/cloudflared/releases/tag/2026.9.3)
+- [Dad Bod PR #194](https://github.com/GrayMaxi/dad-bod-hq/pull/194)
+- [Hq-ci Run #75](https://github.com/GrayMaxi/Hq-ci/actions/runs/51039585658)
