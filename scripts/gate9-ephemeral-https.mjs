@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, lstat, writeFile } from "node:fs/promises";
 import { extname, resolve, sep, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -85,7 +85,7 @@ const server = createServer(async (req, res) => {
   }
   try {
     const rawPath = String(req.url || "/").split("?", 1)[0];
-    if (rawPath.length > 4096 || /%(?:2f|5c|2e|25)/i.test(rawPath)) {
+    if (!rawPath.startsWith("/") || rawPath.startsWith("//") || rawPath.length > 4096 || /%(?:2f|5c|2e|25)/i.test(rawPath)) {
       res.writeHead(400, { "cache-control": "no-store" }).end();
       return;
     }
@@ -104,8 +104,8 @@ const server = createServer(async (req, res) => {
       res.writeHead(403, { "cache-control": "no-store" }).end();
       return;
     }
-    const info = await stat(filePath);
-    if (!info.isFile()) {
+    const info = await lstat(filePath);
+    if (!info.isFile() || info.isSymbolicLink()) {
       res.writeHead(404, { "cache-control": "no-store" }).end();
       return;
     }
