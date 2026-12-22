@@ -233,3 +233,12 @@ The helper workflow currently has nine fixed manual targets:
 - Updated the README target inventory and validation scope. Fixed target count is now eleven (six Dad Bod, five Home HQ).
 - Current Hq-ci branch commits: workflow `95392d8f7e8ee2f4541a0232f6ac9fcb628f0f2e`; README `bd56d34ec48f2b137b589f2b825dcd64ce1d3454`.
 - This target is prepared but not dispatched. PR #12's two relevant Node test files passed 11/11 across the two relevant Node test files in an isolated local copy, but hosted validation remains pending. It does not validate the future Supabase transactional prerequisite gate.
+
+
+## 23 December 2026 — Gate 9 owner decision supersession (CP-072)
+- **CP-071 ephemeral HTTPS / 12-minute Cloudflare Quick Tunnel method: REJECTED / SUPERSEDED / DO NOT DISPATCH.** CP-071 is historical implementation evidence only. Its workflow may remain technically present, but must not be recommended, dispatched or used as Gate 9.
+- Owner's 22 December decision: complete independent prelaunch work, then prepare a stable zero-cost private beta using genuine owner-and-daughter logins over multiple days. Verify persistence, sign-in/out and account separation. No artificial expiry. Public launch approval remains separate and owner-controlled. Junior-account product capability remains post-launch.
+- Do not use the public signed-out-only preview for personal credentials/data. No third Supabase project, paid service, production/hosted mutation or credentials in chat. If a compliant environment cannot be prepared within existing boundaries, record the exact blocker; do not fall back to CP-071.
+- Gate 9 remains PARTIAL until the agreed private-beta acceptance is completed and evidenced. No Gate 9 pass, production change or release approval is claimed.
+- Governance cause: implementation/workflow availability was incorrectly treated as current approval despite a later explicit owner rejection. Apply CP-072 and Dad Bod HQ CP-095 decision precedence to all Hq-ci tasks. Search negative decisions/deferred scope; workflow existence is not approval; preserve history and mark superseded instructions; read back records before closeout.
+- [CP-072 decision supersession](CP-072-GATE9-OWNER-DECISION-SUPERSESSION-2026-12-23.md) · [CP-071 historical workflow](CP-071-GATE9-EPHEMERAL-HTTPS-HARNESS-2026-12-22.md).
