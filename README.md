@@ -4,7 +4,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 
 ## Operating model
 
-- Manual-only: an owner must open **Actions → Private HQ PR validation → Run workflow**.
+- Owner-controlled: the workflow supports (a) manual **Actions → Private HQ PR validation → Run workflow** with a fixed target choice, and (b) an exact-head request-file push on `main` for the three approved PR #194 integration suites. The push trigger listens only to `dispatches/dad-bod-validation.txt`; it validates the full requested SHA and rejects unsupported targets or a moved PR head.
 - The workflow accepts a fixed target choice only. It does not accept arbitrary repository names, branches, refs, commands or scripts.
 - A narrowly scoped, read-only `PRIVATE_REPO_READ_TOKEN` fetches the approved private PR head. The credential is removed before validation begins.
 - Tests run on a fresh GitHub-hosted Ubuntu runner with PostgreSQL 17, Node 22 and Deno where required.
@@ -40,7 +40,7 @@ This public repository contains **automation and operating notes only**. Dad Bod
 | `home-hq-no-fines` | Home HQ #11 | Historical no-fines and Theo participation Node regressions |
 | `home-hq-doop-prereq` | Home HQ #12 | Historical Doop daily prerequisite Node regressions |
 
-All targets are manual-only. A target's presence or successful dispatch does not itself prove acceptance; inspect the fetched private PR SHA, selected job, step results and skipped scopes.
+The workflow has two controlled trigger paths: manual `workflow_dispatch` for fixed targets, and the narrowly scoped exact-head request-file push for three PR #194 integration suites. A target's presence or successful dispatch does not itself prove acceptance; inspect the fetched private PR SHA, selected job, step results and skipped scopes.
 
 ## Why this repository is public
 
@@ -86,7 +86,7 @@ A failed validation is reported as failed without exposing raw test output in pu
 ## Safety constraints
 
 - Keep this repository's default branch owner-controlled.
-- Do not add `pull_request`, `pull_request_target` or push-triggered workflows that can access the private token.
+- Do not add `pull_request` or `pull_request_target` triggers. The existing push trigger is restricted to the owner-maintained `dispatches/dad-bod-validation.txt` file on `main`, validates an exact PR #194 SHA, and accepts only the three fixed integration targets. Do not broaden it to arbitrary refs, repositories, commands or scripts.
 - Do not add untrusted inputs that select arbitrary repositories, refs, commands or scripts.
 - Never add source files, private logs, test fixtures, application data, credentials or build artifacts here.
 - Keep the token read-only and limited to the two private repositories above.
