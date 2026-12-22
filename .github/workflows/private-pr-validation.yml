@@ -25,6 +25,7 @@ on:
           - dad-bod-ingest-hardening
           - dad-bod-master-v23-seed
           - dad-bod-integration-candidate
+          - dad-bod-integration-publish
           - dad-bod-atlas-cp236
           - dad-bod-atlas-cp236-browser
           - dad-bod-journey
@@ -102,7 +103,7 @@ jobs:
             fi
             TARGET="${REQUESTED_TARGET}"
             case "${TARGET}" in
-              dad-bod-integration-candidate|dad-bod-integration-pwa-local|dad-bod-integration-supabase-local) ;;
+              dad-bod-integration-candidate|dad-bod-integration-pwa-local|dad-bod-integration-supabase-local|dad-bod-integration-publish) ;;
               *)
                 echo "Push-triggered requests are restricted to the approved PR #194 validation suites." >&2
                 exit 1
@@ -175,6 +176,11 @@ jobs:
               REPOSITORY="GrayMaxi/dad-bod-hq"
               PR_NUMBER="194"
               SUITE="dad-bod"
+              ;;
+            dad-bod-integration-publish)
+              REPOSITORY="GrayMaxi/dad-bod-hq"
+              PR_NUMBER="194"
+              SUITE="dad-bod-publish"
               ;;
             dad-bod-atlas-cp236)
               REPOSITORY="GrayMaxi/dad-bod-hq"
