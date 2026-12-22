@@ -312,7 +312,7 @@ jobs:
             local status=$?
             if [[ "${status}" -ne 0 && -f "${LOG_FILE}" ]]; then
               echo "::error title=Local Supabase acceptance failed::Safe checkpoint summary follows; raw service logs and local API keys are withheld."
-              grep -E '^(PASS:|AssertionError|Error:|FAIL:)' "${LOG_FILE}" | tail -n 20 || true
+              grep -E '^(PASS:|CHECKPOINT:|AssertionError|Error:|TypeError:|ReferenceError:|SyntaxError:|RangeError:|TimeoutError:|FAIL:|npm ERR!)' "${LOG_FILE}" | sed -E 's/^(AssertionError|Error|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError)([^:]*):.*/\\1\\2: [details withheld]/; s#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' | tail -n 20 || true
             fi
             if [[ -n "${FUNCTION_PID}" ]]; then kill "${FUNCTION_PID}" 2>/dev/null || true; fi
             if [[ -n "${WORK_DIR:-}" ]]; then
@@ -325,17 +325,23 @@ jobs:
           trap cleanup EXIT
 
           cd "${WORK_DIR}"
+          echo "CHECKPOINT: local Supabase harness syntax checks starting" >>"${LOG_FILE}"
           node --check scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
           node --check scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: local Supabase harness syntax checks passed" >>"${LOG_FILE}"
+          echo "CHECKPOINT: local Supabase dependencies installing" >>"${LOG_FILE}"
           npm install --no-save --package-lock=false supabase@3.6.0 playwright@1.56.1 >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: local Supabase dependencies installed" >>"${LOG_FILE}"
           npx --no-install playwright install --with-deps chromium >>"${LOG_FILE}" 2>&1
           npx --no-install supabase --version >>"${LOG_FILE}" 2>&1
 
           # This is a disposable, local-only stack. No project link, access token,
           # hosted URL, production key or live database credential is provided.
           export SUPABASE_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
+          echo "CHECKPOINT: disposable local Supabase starting" >>"${LOG_FILE}"
           npx --no-install supabase start -x studio,imgproxy,analytics >>"${LOG_FILE}" 2>&1
           npx --no-install supabase db reset --local --no-seed >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: disposable local Supabase ready and migrations replayed" >>"${LOG_FILE}"
 
           STATUS="$(npx --no-install supabase status -o env)"
           value_for() {
@@ -381,18 +387,24 @@ jobs:
             exit 1
           fi
 
+          echo "CHECKPOINT: direct loopback Auth/RLS/Storage/Edge tests starting" >>"${LOG_FILE}"
           SUPABASE_LOCAL_URL="${API_URL}" \
           SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
           SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
             node scripts/test-supabase-local.mjs >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: direct loopback Auth/RLS/Storage/Edge tests passed" >>"${LOG_FILE}"
 
+          echo "CHECKPOINT: static artifact build starting" >>"${LOG_FILE}"
           bash scripts/build-static-site.sh >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: static artifact build passed" >>"${LOG_FILE}"
+          echo "CHECKPOINT: same-origin /supabase browser proxy acceptance starting" >>"${LOG_FILE}"
           SUPABASE_LOCAL_URL="${API_URL}" \
           SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
           SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
           SUPABASE_BROWSER_URL="http://127.0.0.1:4173/supabase" \
           SUPABASE_PROXY_UPSTREAM_URL="${API_URL}" \
             node scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
+          echo "CHECKPOINT: same-origin /supabase browser proxy acceptance passed" >>"${LOG_FILE}"
 
           echo "PASS: local Supabase Auth, REST/RLS, private Storage, five Edge Function authorization checks and authenticated offline/two-context browser acceptance."
           echo "PASS: all Supabase services and synthetic accounts were isolated to the disposable runner."
