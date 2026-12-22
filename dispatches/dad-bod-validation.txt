@@ -1,3 +1,3 @@
 dad-bod-integration-candidate
-2b0af2ef43d08fcd5cbd82ab2414d70507033e1b
-request=CP-077-onboarding-regression-reconciled-2026-12-22
+e766772bd43502241897fd97e99de81f52acccda
+request=CP-078-junior-privacy-and-onboarding-exact-head-2026-12-22
