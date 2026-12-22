@@ -922,9 +922,14 @@ jobs:
             local status=$?
             if [[ "${status}" -ne 0 && -s "${LOG_FILE}" ]]; then
               echo "FAIL: Home HQ cloud foundation stopped (exit ${status}); safe diagnostics:"
-              grep -E '^(PASS:|CHECKPOINT:|FAIL:|not ok |# Subtest:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
-                | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
-                | tail -n 25 || true
+              if grep -qE 'not ok |failureType|ERR_ASSERTION|AssertionError|Error:|error:' "${LOG_FILE}"; then
+                grep -n -A 10 -B 3 -E 'not ok |failureType|ERR_ASSERTION|AssertionError|Error:|error:' "${LOG_FILE}" \
+                  | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
+                  | head -n 120 || true
+              else
+                grep -E '^# (tests|pass|fail|cancelled|skipped|todo)|^not ok |^ok ' "${LOG_FILE}" \
+                  | tail -n 30 || true
+              fi
             fi
             rm -f "${LOG_FILE}"
           }
@@ -939,9 +944,14 @@ jobs:
             else
               local status=$?
               echo "FAIL: ${label} (exit ${status})"
-              grep -E '^(PASS:|CHECKPOINT:|FAIL:|not ok |# Subtest:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
-                | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
-                | tail -n 25 || true
+              if grep -qE 'not ok |failureType|ERR_ASSERTION|AssertionError|Error:|error:' "${LOG_FILE}"; then
+                grep -n -A 10 -B 3 -E 'not ok |failureType|ERR_ASSERTION|AssertionError|Error:|error:' "${LOG_FILE}" \
+                  | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
+                  | head -n 120 || true
+              else
+                grep -E '^# (tests|pass|fail|cancelled|skipped|todo)|^not ok |^ok ' "${LOG_FILE}" \
+                  | tail -n 30 || true
+              fi
               exit "${status}"
             fi
           }
