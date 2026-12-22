@@ -1,6 +1,6 @@
 # Exact-head Dad Bod validation requests
 
-The public Hq-ci workflow can validate the private Dad Bod HQ PR #194 without using private-repository Actions minutes.
+The public Hq-ci workflow can validate the private Dad Bod HQ PR #194 without using private-repository Actions minutes. It supports owner-controlled manual `workflow_dispatch` for fixed targets and a narrowly scoped exact-head push request for three approved PR #194 integration suites.
 
 ## Request file format
 
@@ -15,7 +15,7 @@ Supported push-triggered targets are deliberately limited to:
 - `dad-bod-integration-pwa-local` — Chromium desktop/mobile PWA acceptance against the generated local static artifact.
 - `dad-bod-integration-supabase-local` — disposable local Supabase Auth, REST/RLS, private Storage, Edge authorization and authenticated two-context browser acceptance.
 
-The workflow checks the fetched PR #194 head against line 2 and fails closed if the candidate moved. It parses the target before mapping it to a suite. Push-triggered requests outside the three approved PR #194 targets are rejected. The normal manual `workflow_dispatch` selector remains available for other fixed targets.
+The workflow checks the fetched PR #194 head against line 2 and fails closed if the candidate moved. It parses the target before mapping it to a suite. Push-triggered requests outside the three approved PR #194 targets are rejected. The normal manual `workflow_dispatch` selector remains available for other fixed targets. The workflow definition, not this README, is authoritative for the current supported target list.
 
 ## Cost and data boundary
 
