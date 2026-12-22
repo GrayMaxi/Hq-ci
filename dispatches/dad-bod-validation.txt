@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
-5a6bc3d7bf36945fbd2bba77fb0d5b73451988dc
-request=CP-HOME-HQ-cross-household-ledger-fixture-reuse-2026-12-22
+d2fb74b7d7112eafde884657959c669c66f8b47c
+request=CP-HOME-HQ-disposable-RLS-baseline-fixture-exact-head-2026-12-22
