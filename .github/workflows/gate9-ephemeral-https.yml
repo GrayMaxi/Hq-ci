@@ -118,6 +118,8 @@ jobs:
           node --check scripts/test-supabase-local.mjs
           node --check scripts/test-supabase-local-contract.mjs
           node --check scripts/gate9-ephemeral-https.mjs
+          node --check scripts/test-gate9-ephemeral-https.mjs
+          DAD_BOD_SOURCE_DIR="${WORK_DIR}" node scripts/test-gate9-ephemeral-https.mjs
           npm install --no-save --package-lock=false supabase@3.6.0
           npx --no-install supabase --version
           node scripts/test-supabase-proxy.mjs
