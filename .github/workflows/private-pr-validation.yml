@@ -1,6 +1,10 @@
 name: Private HQ PR validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - dispatches/dad-bod-integration-candidate.txt
   workflow_dispatch:
     inputs:
       target:
@@ -37,7 +41,8 @@ on:
           - home-hq-doop-prereq
           - home-hq-cloud-foundation
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: private-hq-validation-${{ inputs.target }}
@@ -63,11 +68,16 @@ jobs:
           --health-retries 10
 
     steps:
+      - name: Checkout Hq-ci dispatch request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Fetch the approved private pull-request head
         id: source
         shell: bash
         env:
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ inputs.target || 'dad-bod-integration-candidate' }}
           PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
         run: |
           set -euo pipefail
@@ -239,6 +249,18 @@ jobs:
           git clone --quiet --no-checkout "https://github.com/${REPOSITORY}.git" "${WORK_DIR}"
           git -C "${WORK_DIR}" fetch --quiet origin "refs/pull/${PR_NUMBER}/head"
           COMMIT_SHA="$(git -C "${WORK_DIR}" rev-parse FETCH_HEAD)"
+
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            REQUESTED_SHA="$(head -n 1 "${GITHUB_WORKSPACE}/dispatches/dad-bod-integration-candidate.txt" | tr -d '\r\n')"
+            if [[ ! "${REQUESTED_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Dispatch request must contain one full 40-character commit SHA on its first line." >&2
+              exit 1
+            fi
+            if [[ "${COMMIT_SHA}" != "${REQUESTED_SHA}" ]]; then
+              echo "PR #194 head changed after the exact-SHA validation request; refusing to test a different candidate." >&2
+              exit 1
+            fi
+          fi
 
           unset PRIVATE_REPO_READ_TOKEN BASIC_AUTH GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_TERMINAL_PROMPT
 
