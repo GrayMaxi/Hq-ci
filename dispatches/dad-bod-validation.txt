@@ -1,3 +1,3 @@
-dad-bod-integration-pwa-local
-02e7322e040e20d0d72d3e41b5a272d25644e634
-request=CP-092-current-head-local-pwa-browser-acceptance-2026-12-22
+home-hq-cloud-foundation
+cc5046da1f561518c5080eacbe8147c9b74a13d6
+request=CP-HOME-HQ-RLS-child-task-fixture-alignment-exact-head-2026-12-22
