@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
-0a7b056c6a1c163c04b4b4746b7cb5594e8cfbec
-request=CP-HOME-HQ-DENO-2-TYPE-FIX-2026-12-22
+a974bf50820b54f50321ef8749f742462a995293
+request=CP-HOME-HQ-readonly-projection-isolation-validation-2026-12-22
