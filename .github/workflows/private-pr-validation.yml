@@ -918,27 +918,18 @@ jobs:
           set -euo pipefail
           set +x
           LOG_FILE="${RUNNER_TEMP}/private-hq-validation.log"
-          trap 'rm -f "${LOG_FILE}"' EXIT
+          cleanup() {
+            local status=$?
+            if [[ "${status}" -ne 0 && -s "${LOG_FILE}" ]]; then
+              echo "FAIL: Home HQ cloud foundation stopped (exit ${status}); safe diagnostics:"
+              grep -E '^(PASS:|CHECKPOINT:|FAIL:|not ok |# Subtest:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
+                | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
+                | tail -n 25 || true
+            fi
+            rm -f "${LOG_FILE}"
+          }
+          trap cleanup EXIT
           cd "${WORK_DIR}"
-          node --check public/js/home-hq-preview.js >>"${LOG_FILE}" 2>&1
-          node --check public/js/home-hq-backup.js >>"${LOG_FILE}" 2>&1
-          node --check public/js/home-hq-cloud-schedule.js >>"${LOG_FILE}" 2>&1
-          node --check public/js/home-hq-cloud.js >>"${LOG_FILE}" 2>&1
-          node --check public/js/home-hq-parent-api.js >>"${LOG_FILE}" 2>&1
-          node --check public/js/home-hq-child-api.js >>"${LOG_FILE}" 2>&1
-          node --check scripts/build-home-hq-config.mjs >>"${LOG_FILE}" 2>&1
-          node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-planner-ui.test.cjs scripts/ci/home-hq-backup.test.cjs scripts/ci/home-hq-cloud-schedule.test.cjs scripts/ci/home-hq-parent-api.test.cjs scripts/ci/home-hq-child-api.test.cjs scripts/ci/home-hq-cloud-config.test.cjs scripts/ci/home-hq-cloud-portal.test.cjs scripts/ci/home-hq-parent-session-guard.test.cjs scripts/ci/home-hq-parent-command-receipts.test.cjs >>"${LOG_FILE}" 2>&1
-          bash -n scripts/ci/validate-edge-functions.sh >>"${LOG_FILE}" 2>&1
-          bash -n scripts/ci/validate-earning-transaction.sh >>"${LOG_FILE}" 2>&1
-          bash -n scripts/ci/validate-parent-record-command.sh >>"${LOG_FILE}" 2>&1
-          bash -n scripts/ci/validate-child-account.sh >>"${LOG_FILE}" 2>&1
-          # Each SQL harness builds public/auth schemas and fixture tables. Use
-          # separate disposable databases; PostgreSQL roles are cluster-global
-          # and each script creates them idempotently.
-          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_earning
-          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_parent_records
-          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_child_accounts
-          PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_snapshot
           run_check() {
             local label="$1"
             shift
@@ -948,19 +939,35 @@ jobs:
             else
               local status=$?
               echo "FAIL: ${label} (exit ${status})"
-              grep -E '^(PASS:|CHECKPOINT:|FAIL:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
+              grep -E '^(PASS:|CHECKPOINT:|FAIL:|not ok |# Subtest:|error:|Error:|AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|TimeoutError|psql:|deno:|npm ERR!)' "${LOG_FILE}" \
                 | sed -E 's#https?://[^[:space:]]+# [url]#g; s/[A-Za-z0-9_-]{80,}/[redacted]/g' \
-                | tail -n 20 || true
+                | tail -n 25 || true
               exit "${status}"
             fi
           }
+          run_check "Node syntax: Home HQ browser and cloud scripts" node --check public/js/home-hq-preview.js
+          run_check "Node syntax: backup module" node --check public/js/home-hq-backup.js
+          run_check "Node syntax: cloud schedule module" node --check public/js/home-hq-cloud-schedule.js
+          run_check "Node syntax: cloud client" node --check public/js/home-hq-cloud.js
+          run_check "Node syntax: parent API" node --check public/js/home-hq-parent-api.js
+          run_check "Node syntax: child API" node --check public/js/home-hq-child-api.js
+          run_check "Node syntax: cloud config builder" node --check scripts/build-home-hq-config.mjs
+          run_check "Node 22 Home HQ regression suite" node --test scripts/ci/home-hq-store.test.cjs scripts/ci/home-hq-planner-ui.test.cjs scripts/ci/home-hq-backup.test.cjs scripts/ci/home-hq-cloud-schedule.test.cjs scripts/ci/home-hq-parent-api.test.cjs scripts/ci/home-hq-child-api.test.cjs scripts/ci/home-hq-cloud-config.test.cjs scripts/ci/home-hq-cloud-portal.test.cjs scripts/ci/home-hq-parent-session-guard.test.cjs scripts/ci/home-hq-parent-command-receipts.test.cjs
+          run_check "Bash syntax: Edge validator" bash -n scripts/ci/validate-edge-functions.sh
+          run_check "Bash syntax: earning transaction validator" bash -n scripts/ci/validate-earning-transaction.sh
+          run_check "Bash syntax: parent record validator" bash -n scripts/ci/validate-parent-record-command.sh
+          run_check "Bash syntax: child account validator" bash -n scripts/ci/validate-child-account.sh
+          run_check "Create PostgreSQL 17 earning fixture database" env PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_earning
+          run_check "Create PostgreSQL 17 parent-record fixture database" env PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_parent_records
+          run_check "Create PostgreSQL 17 child-account fixture database" env PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_child_accounts
+          run_check "Create PostgreSQL 17 household-snapshot fixture database" env PGPASSWORD=postgres createdb --host=localhost --username=postgres home_hq_snapshot
           run_check "Deno Edge Function lint, type-check and tests" bash scripts/ci/validate-edge-functions.sh
           run_check "PostgreSQL 17 earning transaction tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_earning bash scripts/ci/validate-earning-transaction.sh
           run_check "PostgreSQL 17 parent record command tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_parent_records bash scripts/ci/validate-parent-record-command.sh
           run_check "PostgreSQL 17 child account tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_child_accounts bash scripts/ci/validate-child-account.sh
           run_check "Household snapshot shell syntax" bash -n scripts/ci/validate-household-snapshot.sh
           run_check "PostgreSQL 17 household snapshot tests" env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/home_hq_snapshot bash scripts/ci/validate-household-snapshot.sh
-          echo "PASS: Home HQ Edge Function, earning, parent record, child account and household snapshot suites."
+          echo "PASS: Home HQ Edge Function, Node/Deno, earning, parent record, child account and household snapshot suites."
 
       - name: Prepare Home HQ child access validation runtime
         if: steps.source.outputs.suite == 'home-hq-child-access'
