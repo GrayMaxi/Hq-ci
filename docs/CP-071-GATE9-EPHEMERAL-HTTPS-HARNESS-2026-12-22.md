@@ -1,3 +1,5 @@
+> **SUPERSEDED — REJECTED AS THE ACTIVE GATE 9 METHOD (23 December 2026). DO NOT DISPATCH.** The owner rejected the 12-minute ephemeral tunnel approach on 22 December and approved a stable, multi-day private beta with genuine owner-and-daughter logins. This document is retained as historical implementation evidence only. Follow [CP-072 owner decision supersession](CP-072-GATE9-OWNER-DECISION-SUPERSESSION-2026-12-23.md); workflow existence/merge status does not confer approval.
+
 # CP-071 — 22 December 2026 — Gate 9 ephemeral HTTPS harness implementation
 
 ## Status
