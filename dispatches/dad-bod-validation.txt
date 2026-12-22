@@ -1,3 +1,3 @@
 home-hq-cloud-foundation
-5c322688f3cedb37ad36305bce105ee4e37daecf
-request=CP-084-postgres-uuid-failure-context-diagnostic-2026-12-22
+aad034e820b174de8d9a01b38b779d12a9504129
+request=CP-HOME-HQ-private-projection-and-fixture-session-setting-fix-2026-12-22
