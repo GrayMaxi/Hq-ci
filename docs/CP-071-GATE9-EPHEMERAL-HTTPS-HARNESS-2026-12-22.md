@@ -31,7 +31,7 @@
 - node --check passed for scripts/gate9-ephemeral-https.mjs.
 - bash -n passed for every shell run block in the new workflow.
 - YAML parsing succeeded; workflow has only workflow_dispatch and contents: read permissions.
-- A local fake-API integration test verified two synthetic account seed requests, app configuration with anon key only, successful same-origin proxy forwarding and rejection of a non-allowlisted API root. No external tunnel or hosted service was contacted.
+- A committed fake-API regression test (scripts/test-gate9-ephemeral-https.mjs) verifies two synthetic account seed requests, app configuration with anon key only, successful same-origin proxy forwarding, and rejection of non-allowlisted API roots, symlinks, encoded traversal and static write methods. The workflow runs this test before starting Supabase. No external tunnel or hosted service is contacted by this test.
 - The GitHub Actions workflow itself has not run. Runner execution, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending until the review branch is merged and the owner manually starts the workflow.
 
 ## Owner execution sequence after merge
