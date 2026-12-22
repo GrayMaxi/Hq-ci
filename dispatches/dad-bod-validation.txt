@@ -1,3 +1,3 @@
 dad-bod-integration-candidate
-2b9741b7590994cc01f1b9ebe4c93c0c2fbb83da
-request=CP-081-section-visibility-validation-2026-12-22
+25356f37b90f85a34f63ee4f527c0c4f04333169
+request=CP-081-section-visibility-regression-correction-2026-12-22
