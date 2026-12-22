@@ -2,7 +2,7 @@
 
 ## Status
 
-**IMPLEMENTED IN A REVIEW BRANCH / NOT YET MERGED / NOT YET EXECUTED.** The owner confirmed that the GATE9_ALLOWED_EMAIL Actions secret is configured in GrayMaxi/Hq-ci. The secret value is not read, copied, printed or committed.
+**IMPLEMENTED / MERGED TO MAIN / NOT YET EXECUTED.** The owner confirmed that the GATE9_ALLOWED_EMAIL Actions secret is configured in GrayMaxi/Hq-ci. The secret value is not read, copied, printed or committed.
 
 ## Source and prior evidence
 
@@ -32,11 +32,11 @@
 - bash -n passed for every shell run block in the new workflow.
 - YAML parsing succeeded; workflow has only workflow_dispatch and contents: read permissions.
 - A committed fake-API regression test (scripts/test-gate9-ephemeral-https.mjs) verifies two synthetic account seed requests, app configuration with anon key only, successful same-origin proxy forwarding, and rejection of non-allowlisted API roots, symlinks, encoded traversal and static write methods. The workflow runs this test before starting Supabase. No external tunnel or hosted service is contacted by this test.
-- The GitHub Actions workflow itself has not run. Runner execution, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending until the review branch is merged and the owner manually starts the workflow.
+- The harness PR #27 was squash-merged to `main` on 22 December 2026 as commit `986f732383029c94c41fa2a69983e84ae2ecf9ae`. The workflow itself has not run: no push-triggered run was created by the merge, and this connected GitHub integration exposes no workflow-dispatch action. The owner must start the manual-only workflow from Actions. Runner execution, Cloudflare gate, app OTP delivery to Mailpit and physical two-device acceptance remain pending.
 
-## Owner execution sequence after merge
+## Owner execution sequence — workflow is now merged
 
-1. Open Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow on main.
+1. Open Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow on main. (Manual dispatch is required; the merge does not trigger it.)
 2. Wait for the run summary. It contains the app URL, Mailpit URL, exact Dad Bod source SHA and two synthetic account aliases.
 3. On each of two physical devices, complete the Cloudflare email-PIN gate for both endpoints. This Cloudflare PIN is separate from the app's six-digit Supabase OTP.
 4. Use Alpha on Device A and Bravo on Device B. Retrieve the corresponding app OTP from the gated Mailpit UI and complete sign-in.
