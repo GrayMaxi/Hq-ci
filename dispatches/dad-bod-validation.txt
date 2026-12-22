@@ -1,3 +1,3 @@
-home-hq-cloud-foundation
-d43530f93e72d97502ac17630fd53b761dba58af
-request=CP-HOME-HQ-task-fixture-RPC-column-alignment-exact-head-2026-12-22
+dad-bod-integration-candidate
+e76a5a265eac009aca49d814fb89dd5b2b9b34cf
+request=CP-086-adaptive-onboarding-and-tracker-defaults-exact-head-core-validation-2026-12-22
