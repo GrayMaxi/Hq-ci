@@ -390,6 +390,8 @@ jobs:
           SUPABASE_LOCAL_URL="${API_URL}" \
           SUPABASE_LOCAL_ANON_KEY="${ANON_KEY}" \
           SUPABASE_LOCAL_SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY}" \
+          SUPABASE_BROWSER_URL="http://127.0.0.1:4173/supabase" \
+          SUPABASE_PROXY_UPSTREAM_URL="${API_URL}" \
             node scripts/test-supabase-browser.mjs >>"${LOG_FILE}" 2>&1
 
           echo "PASS: local Supabase Auth, REST/RLS, private Storage, five Edge Function authorization checks and authenticated offline/two-context browser acceptance."
