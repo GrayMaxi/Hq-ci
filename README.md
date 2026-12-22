@@ -135,7 +135,7 @@ The `dad-bod-integration-candidate` target fetches only the fixed Dad Bod HQ PR 
 
 The separate `Gate 9 ephemeral HTTPS two-device acceptance` workflow is manual-only and fixed to Dad Bod HQ PR #194. It uses the existing read-only `PRIVATE_REPO_READ_TOKEN` and the owner-configured `GATE9_ALLOWED_EMAIL` Actions secret. Never paste either secret into chat, workflow inputs, commits or logs.
 
-After this workflow is merged to `main`, the owner can start it from **Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow**. It starts a disposable local Supabase stack, reruns the local proxy/Auth/RLS/Storage/Edge checks, builds the static allowlist artifact, seeds only two synthetic Auth users, and opens two distinct Cloudflare Quick Tunnels protected by the email one-time-PIN gate: one for the app/API and one for the local Mailpit inbox.
+This workflow is now merged to `main`. The owner can start it from **Actions → Gate 9 ephemeral HTTPS two-device acceptance → Run workflow**; it is manual-only and the merge does not start a run. It starts a disposable local Supabase stack, reruns the local proxy/Auth/RLS/Storage/Edge checks, builds the static allowlist artifact, seeds only two synthetic Auth users, and opens two distinct Cloudflare Quick Tunnels protected by the email one-time-PIN gate: one for the app/API and one for the local Mailpit inbox.
 
 The workflow pins and checksum-verifies cloudflared, exposes only the app/proxy and Mailpit UI, never exposes Postgres/Studio/service-role credentials, and stops both tunnels and the local stack automatically after 12 minutes. The run summary contains the temporary URLs, exact source SHA and synthetic account aliases. The Cloudflare access PIN is separate from the app's six-digit Supabase OTP.
 
