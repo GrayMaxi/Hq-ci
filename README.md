@@ -142,3 +142,13 @@ Historical scope only: the workflow has not been approved for dispatch and must 
 
 ## CP-073 supersession — 23 December 2026
 The earlier owner-and-daughter acceptance wording in this file is superseded only as to daughter participation and physical-device timing. Current owner direction: complete independent technical pre-launch without daughter/junior accounts or two-phone testing; first controlled private-beta/launch acceptance is adult-owner-only; physical-device/two-phone testing occurs in that launch phase; guardian-linked junior accounts and the daughter's real acceptance remain post-launch. Preserve the junior product requirement, do not create a child account or falsify age under current provider policy, and do not dispatch CP-071. Public release remains separately owner-approved. See Dad Bod HQ [CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md) and Hq-ci [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md).
+
+
+## CP-102 continuation — Dad Bod exact-head hardening and isolated local acceptance (23 December 2026)
+
+- PR #194's authenticated Hevy routine-mapping endpoint now uses the shared bounded JSON parser with a 16 KiB request limit; oversized requests return HTTP 413. The request-contract regression and isolated local Supabase integration regression cover this boundary.
+- Run [#149](https://github.com/GrayMaxi/Hq-ci/actions/runs/51289344491), job `158436294665`, fetched exact PR #194 SHA `ee383dd1060939fe5808bd5d2f74c310a806e6b0` and passed the full Node/static, PostgreSQL 17, Deno Edge and generated-artifact suite.
+- Run [#150](https://github.com/GrayMaxi/Hq-ci/actions/runs/51289845314), job `158437976342`, fetched the same exact SHA and passed isolated local Supabase Auth/RLS/Storage/Edge and authenticated offline/two-context browser acceptance.
+- Run [#151](https://github.com/GrayMaxi/Hq-ci/actions/runs/51290443839), job `158440014507`, fetched exact PR #194 SHA `08ed2e895be6d46d9cace89e75ebd477f5e875db` and passed the same isolated local Supabase acceptance, including the new oversized-request HTTP 413 regression.
+- These are disposable local runner environments only. They do not change hosted Supabase, Render, production, Hevy, programme/prescription or release state. The fixed targets intentionally skip unrelated publish/anatomy/Home HQ suites; skipped steps are not passes.
+- Dad Bod PR #194 remains OPEN / DRAFT / UNMERGED. The candidate source has no merge/rebase/deployment authority. See Dad Bod HQ CP-103 for the consolidated evidence and remaining blockers.
