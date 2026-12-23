@@ -5,9 +5,11 @@
 
 ## Current status
 
-**Operational — Dad Bod PR #194 full-suite target passed on exact current head 21761f7d6366511984eea9c0ed494c9f3d44367d in run #148. The current request file is pinned to that target/SHA. Home HQ cloud-foundation run #147 failed and remains a separate unresolved workstream; it was not overwritten or retried in this Dad Bod task. No active run is in progress.**
+**Operational — Dad Bod PR #194 core/full suite passed in run #149 at exact source `ee383dd1060939fe5808bd5d2f74c310a806e6b0`; local Supabase/browser run #150 passed at the same source; latest local Supabase/browser run #151 passed at exact source/test SHA `08ed2e895be6d46d9cace89e75ebd477f5e875db`. The current request file `dispatches/dad-bod-validation.txt` targets `dad-bod-integration-supabase-local` at that exact `08ed2e8` SHA. The `21761f7` / run #148 request is historical, not current. Home HQ cloud-foundation run #147 failed and remains a separate unresolved workstream; it was not overwritten or retried in this Dad Bod task. No active run is in progress.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
+
+**Gate 9 workflow hazard:** the rejected CP-071 ephemeral HTTPS workflow remains technically manually dispatchable. CP-072/073/095 prohibit its use; no dispatch occurred. A hard-disable/removal of the manual trigger is a separate proposed change and is not included in this documentation-only audit.
 
 ## Completed
 
