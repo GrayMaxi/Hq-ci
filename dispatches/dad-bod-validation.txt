@@ -1,3 +1,3 @@
 dad-bod-integration-supabase-local
-ee383dd1060939fe5808bd5d2f74c310a806e6b0
-request=CP-102-local-supabase-ee383dd
+08ed2e895be6d46d9cace89e75ebd477f5e875db
+request=CP-102-local-supabase-oversize-08ed2e
