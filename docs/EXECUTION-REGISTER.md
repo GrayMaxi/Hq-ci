@@ -1,11 +1,11 @@
 # Execution register
 
-**Checkpoint:** 2026-12-09  
+**Checkpoint:** 2026-12-23  
 **Repository:** `GrayMaxi/Hq-ci` (public automation-only repository)
 
 ## Current status
 
-**Operational — two fixed targets have successful runs; five additional fixed validation targets are prepared and awaiting manual dispatch.**
+**Operational — Dad Bod PR #194 full-suite target passed on exact current head 21761f7d6366511984eea9c0ed494c9f3d44367d in run #148. The current request file is pinned to that target/SHA. Home HQ cloud-foundation run #147 failed and remains a separate unresolved workstream; it was not overwritten or retried in this Dad Bod task. No active run is in progress.**
 
 The owner-created fine-grained read token is stored as the `PRIVATE_REPO_READ_TOKEN` Actions secret. It is never requested in chat or committed.
 
@@ -254,3 +254,14 @@ The earlier owner-and-daughter acceptance wording in this file is superseded onl
 - Adult owner authenticated acceptance and physical-device testing occur in controlled private-beta/launch phase. Guardian-linked junior accounts and daughter's real acceptance remain post-launch.
 - CP-071's 12-minute tunnel remains REJECTED / DO NOT DISPATCH. Do not use the workflow as an active Gate 9 method.
 - Detailed decision: [CP-073](CP-073-GATE9-ADULT-ONLY-LAUNCH-PHASE-ACCEPTANCE-2026-12-23.md); canonical request audit: [Dad Bod HQ CP-097](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-097-TIMESTAMPED-REQUEST-REGISTER-AUDIT-AND-LAUNCH-PHASE-RECONCILIATION-2026-12-23.md).
+
+## 23 December 2026 — Dad Bod PR #194 exact-current-head full-suite PASS
+
+- Owner-directed continuation TFI-20261223-013; Dad Bod HQ CP-102 / Execution Checkpoint 074.
+- Updated dispatches/dad-bod-validation.txt to fixed target dad-bod-integration-candidate, PR #194, SHA 21761f7d6366511984eea9c0ed494c9f3d44367d. The prior Home HQ request had completed as run #147 (FAIL); its run remains intact and no active job was interrupted.
+- Hq-ci push commit: 6bba80e48592e4c07c9568d15037ed24ad9d17f9.
+- Run [#148](https://github.com/GrayMaxi/Hq-ci/actions/runs/51282395956) / job 158413005844: SUCCESS. Job log explicitly states it fetched PR #194 at exact SHA 21761f7d6366511984eea9c0ed494c9f3d44367d.
+- PASS: all Dad Bod Node syntax checks and regression scripts (including bench/chart integrity, Hevy export/mapping, CORS boundary, onboarding, PWA offline and Supabase proxy contracts); disposable PostgreSQL 17 migration/concurrency suite; Deno Edge Function type checks and unit tests; static site allowlist build; generated-artifact privacy regression.
+- Local Supabase runtime/browser acceptance and separate PWA Chromium acceptance were SKIPPED in this target. Previous #141/#143 evidence remains applicable to unchanged app runtime; the exact-head Render preview build also passed its local-Supabase contract, offline/account-isolation checks and 15-asset artifact allowlist.
+- The run did not connect to live Supabase/Render, change private source, publish a GitHub status, merge or deploy. Standard ubuntu-24.04 runner in the public Hq-ci repository; no paid runner or paid service used.
+- Current request file remains the last exact-head request; no active job is queued/running. The separate Home HQ #147 failure is preserved and not addressed by this Dad Bod task.
