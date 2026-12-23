@@ -1,3 +1,16 @@
+## CURRENT Hq-ci AUDIT CORRECTION — 23 DECEMBER 2026, 21:55 PERTH
+
+- Hq-ci PR #28 remains OPEN / DRAFT / UNMERGED, 2 ahead / 0 behind main, two documentation-only paths; no current-head CI/status check.
+- Run #147 fetched the exact current Home HQ PR #31 head b879bd674a14c60ab051cc7363f4121d1b098dc4 and failed because the test set local role authenticated and directly SELECTed public.tasks. That denial is expected under the private/RLS design; classify this as a test-harness verification-path defect, not a proven runtime application defect. Verify through the approved RPC or privileged fixture context. No test/source change was made.
+- Dad Bod Hq-ci #151 remains the exact-source local Supabase/browser validation for source/test SHA 08ed2e895be6d46d9cace89e75ebd477f5e875db. Current Dad Bod PR #194 changes since that SHA are documentation-only; no rerun is warranted solely for docs.
+- CP-073 remains controlling: adult-owner-only controlled private-beta/launch acceptance; junior accounts and daughter's real acceptance post-launch. CP-071 ephemeral tunnel remains rejected.
+- The rejected CP-071 workflow is still technically manually dispatchable. Do not dispatch it or modify workflow code without separate approval.
+- No workflow dispatch, code change, deployment, hosted-data mutation, paid resource or public release occurred.
+
+See the third-pass Record-Integrity Audit on Dad Bod HQ PR #194 for cross-workstream evidence.
+
+---
+
 # HQ CI — private-project validation runner
 
 This public repository contains **automation and operating notes only**. Dad Bod HQ and Home HQ application source remains private.
