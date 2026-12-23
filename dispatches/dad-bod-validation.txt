@@ -1,3 +1,3 @@
-dad-bod-integration-supabase-local
-b3d4214e24c55bd00138c87011d977b56377962b
-request=CP-250-manual-home-set-capture-local
+dad-bod-integration-candidate
+9b667683b1eb7fad834594fb156b12873c0b1807
+request=CP-250-manual-browser-full
