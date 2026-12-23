@@ -265,3 +265,17 @@ The earlier owner-and-daughter acceptance wording in this file is superseded onl
 - Local Supabase runtime/browser acceptance and separate PWA Chromium acceptance were SKIPPED in this target. Previous #141/#143 evidence remains applicable to unchanged app runtime; the exact-head Render preview build also passed its local-Supabase contract, offline/account-isolation checks and 15-asset artifact allowlist.
 - The run did not connect to live Supabase/Render, change private source, publish a GitHub status, merge or deploy. Standard ubuntu-24.04 runner in the public Hq-ci repository; no paid runner or paid service used.
 - Current request file remains the last exact-head request; no active job is queued/running. The separate Home HQ #147 failure is preserved and not addressed by this Dad Bod task.
+
+
+## 23 December 2026 — CP-102 continuation: bounded mapping endpoint and exact-head acceptance
+
+- Continued the existing Dad Bod HQ request TFI-20261223-017; no new TFI event was created because the user's short continuation prompt duplicates that active request.
+- Source hardening: PR #194's `manage-hevy-routine-mappings` endpoint now reads JSON through the shared 16 KiB bounded parser. `BoundedJsonError.code === "too_large"` returns HTTP 413; invalid JSON/object requests return HTTP 400. The request-contract test asserts the bounded parser is used.
+- Added a disposable local integration regression in `scripts/test-supabase-local.mjs`: a 17 KiB authenticated request must receive HTTP 413.
+- Run #149 / job `158436294665` PASS at exact PR #194 SHA `ee383dd1060939fe5808bd5d2f74c310a806e6b0`: Node/static validators and regressions, PostgreSQL 17 migration/concurrency, Deno Edge type/unit tests, static artifact privacy.
+- Run #150 / job `158437976342` PASS at exact SHA `ee383dd1060939fe5808bd5d2f74c310a806e6b0`: disposable local Supabase Auth/RLS/Storage/Edge and authenticated offline/two-context browser acceptance.
+- Run #151 / job `158440014507` PASS at exact SHA `08ed2e895be6d46d9cace89e75ebd477f5e875db`: same isolated local Supabase suite, including the 17 KiB / HTTP 413 request-boundary assertion. Logs confirm exact SHA fetch and final suite PASS.
+- Hq-ci push-triggered request route remains restricted to approved exact-SHA target keys and public standard runners. No paid runner or service used. Local stacks and synthetic identities were disposed on the runner.
+- Hq-ci workflow run #149's first dispatch correlation string resembled an existing TFI-014 and was not a valid new TFI event; it is superseded by the later CP-102 correlation tokens in the dispatch file. Canonical continuation remains TFI-017. No index ID was allocated or reused.
+- The three runs are scoped evidence only: run #149's local-Supabase/PWA/browser/rollback/anatomy/Home HQ stages were skipped; run #150/#151 local target skipped the unrelated full suite and other conditional targets. Do not claim any skipped stage passed.
+- Dad Bod PR #194 remains OPEN / DRAFT / UNMERGED; no merge, rebase, retarget, production/hosted change, Hevy/prescription write, paid action or public release occurred. See Dad Bod HQ [CP-103](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-103-BOUNDED-HEVY-MAPPING-AND-EXACT-HEAD-ACCEPTANCE-2026-12-23.md).
