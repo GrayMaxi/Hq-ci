@@ -281,3 +281,8 @@ The earlier owner-and-daughter acceptance wording in this file is superseded onl
 - Hq-ci workflow run #149's first dispatch correlation string resembled an existing TFI-014 and was not a valid new TFI event; it is superseded by the later non-TFI CP-102 correlation labels in the dispatch file. Canonical continuation remains TFI-017. No index ID was allocated or reused.
 - The three runs are scoped evidence only: run #149's local-Supabase/PWA/browser/rollback/anatomy/Home HQ stages were skipped; run #150/#151 local target skipped the unrelated full suite and other conditional targets. Do not claim any skipped stage passed.
 - Dad Bod PR #194 remains OPEN / DRAFT / UNMERGED; no merge, rebase, retarget, production/hosted change, Hevy/prescription write, paid action or public release occurred. See Dad Bod HQ [CP-103](https://github.com/GrayMaxi/dad-bod-hq/blob/integration/privacy-hevy-static-2026-12-16/docs/CP-103-BOUNDED-HEVY-MAPPING-AND-EXACT-HEAD-ACCEPTANCE-2026-12-23.md).
+
+
+### Audit continuation — 23 December 2026, 21:55 Perth
+
+Linked to Fitness Umbrella TFI-019; no new CP/REQ identifier allocated. Confirmed run #147's exact Home HQ PR #31 head and test-harness direct-table permission failure; confirmed Dad Bod Hq-ci #151 remains valid for unchanged source/test SHA 08ed2e895be6d46d9cace89e75ebd477f5e875db. CP-073 remains controlling and CP-071 remains rejected/manual-dispatch-only. No workflow was dispatched or code changed.
