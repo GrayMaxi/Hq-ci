@@ -1,3 +1,3 @@
-dad-bod-integration-supabase-local
-c927665ba9a1e0428cedd2fbdef1b0df7fcff9a5
-request=CP-250-manual-browser-local-diagnostics
+dad-bod-integration-candidate
+0f57e5c8fcfdf6d6044655dafe95c098544dbe2c
+request=CP-250-browser-error-diagnostics
