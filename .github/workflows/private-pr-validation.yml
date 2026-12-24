@@ -582,6 +582,14 @@ jobs:
           done
           run_check "PostgreSQL harness syntax" bash -n scripts/test-migrations-postgres.sh
           run_check "Disposable PostgreSQL 17 migration and concurrency suite" bash scripts/test-migrations-postgres.sh
+
+          # This optional synthetic restore harness is present only on the
+          # approved PR #194 Gate 10.1 continuation branch. It runs after the
+          # disposable migration suite has provisioned Supabase-compatible
+          # roles, and uses a separate loopback-only database with synthetic data.
+          if [[ -f scripts/gate10-restore-procedure-harness.mjs ]]; then
+            run_check "Synthetic Gate 10.1 restore-procedure harness" node scripts/gate10-restore-procedure-harness.mjs
+          fi
           mapfile -t ENTRYPOINTS < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -type f | sort)
           if [[ ${#ENTRYPOINTS[@]} -gt 0 ]]; then
             run_check "Deno Edge Function type checks" deno check "${ENTRYPOINTS[@]}"
