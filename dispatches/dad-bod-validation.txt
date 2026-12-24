@@ -1,3 +1,3 @@
-dad-bod-integration-pwa-local
+dad-bod-integration-publish-rollback
 b7b432ba4ff226a6322a5bffa52d76fb202a0298
-request=TFI-024-gate9-pwa-exact-head
+request=TFI-025-static-publish-rollback-regression
