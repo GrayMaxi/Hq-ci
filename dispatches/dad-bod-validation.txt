@@ -1,3 +1,3 @@
-dad-bod-integration-candidate
+dad-bod-integration-supabase-local
 b7b432ba4ff226a6322a5bffa52d76fb202a0298
-request=TFI-021-gate10-restore-synthetic
+request=TFI-023-gate9-supabase-local-exact-head
