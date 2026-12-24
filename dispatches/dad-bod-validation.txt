@@ -1,3 +1,3 @@
 dad-bod-integration-candidate
-6f3386f40af8cf13628407ac995d4ea40763a057
-request=gate10-selective-migration-acceptance-retry-2026-12-24
+613bfc2fa005300830d9ca14857ade59cbff3448
+request=TFI-021-optional-hevy-manual-onboarding
